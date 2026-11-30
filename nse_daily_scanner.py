@@ -73,6 +73,22 @@
 # A candle with no trades is absent from the data. A missing candle can only
 # BLOCK a match, never create one.
 #
+# HISTORICAL SIGNALS / BACKTEST (SEARCH_HISTORY = True)
+#   Besides today's signals, every stock's earlier sessions are searched, newest
+#   first, with the SAME seven rules. The search for a stock stops at the first
+#   (most recent) past signal (HISTORY_MAX_SIGNALS_PER_STOCK = 1; set None to
+#   collect every signal in the window), then the scanner moves on to the next
+#   stock. A stock with no past signal is simply skipped.
+#   For each past signal the trade is replayed on the entry day: entry = the
+#   09:15 open, exit = the 15:27 price (EXIT_PRICE), and the report shows the
+#   stock's move, the trade's return in the signal's direction (LONG gains when
+#   the price rises, SHORT when it falls), the best/worst point reached on the
+#   way, and WIN / LOSS / FLAT. A backtest summary (win rate, average return,
+#   profit factor, ...) is shown over all past signals, and they are saved to
+#   HISTORY_CSV_FILE. Returns ignore brokerage, taxes and slippage.
+#   NSE keeps only about 30 days (~20 sessions) of 1-minute history, so this is
+#   a short-window backtest.
+#
 # DATA-ACCURACY SAFEGUARDS
 #   * Before a scan, NSE's candle times are VERIFIED against the known session
 #     shape: on a liquid reference stock a full session must start at 09:15 and
@@ -93,10 +109,12 @@
 # =============================================================================
 
 import base64
+import csv
 import datetime
 import html
 import json
 import random
+import statistics
 import sys
 import threading
 import time
@@ -223,6 +241,53 @@ MARKET_CLOSE_MINUTES = 15 * 60 + 30
 # Today's session is only treated as complete this many minutes after the close
 # (default 15:50); before that the scanner still reads yesterday.
 DATA_READY_BUFFER_MINUTES = 20
+
+
+# =============================================================================
+# HISTORICAL SIGNALS / BACKTEST
+# =============================================================================
+
+# Search each stock's earlier sessions for signals and replay the trade.
+SEARCH_HISTORY = True
+
+# Calendar days of 1-minute history requested from NSE when SEARCH_HISTORY is
+# on. NSE keeps about 30 (about 20 sessions). A bigger window means a larger
+# download per stock (about 375 rows per session), so scans are slower.
+HISTORY_LOOKBACK_DAYS = 30
+
+# Stop searching a stock after this many past signals (newest first). 1 = the
+# most recent past signal only. None = every signal in the window (a fuller
+# backtest).
+HISTORY_MAX_SIGNALS_PER_STOCK = 1
+
+# Price used at EXIT_TIME_LABEL: the "open" of that 1-minute candle (the price at
+# 15:27:00) or its "close" (the price at 15:28:00).
+EXIT_PRICE = "open"
+
+# The entry is the 09:15 open. If a stock's first candle of the entry day comes
+# later than 09:15 by more than this many minutes, no entry price is assumed.
+ENTRY_MAX_DELAY_MINUTES = 5
+
+# Past signals are saved here (written only when there are some).
+HISTORY_CSV_FILE = "historical_signals.csv"
+
+# Shown with the backtest results.
+HISTORY_NOTE = (
+    "Past signals use the same seven rules on earlier sessions. A stock's search stops at its "
+    "most recent past signal, so this is a sample, not a full backtest (set "
+    "HISTORY_MAX_SIGNALS_PER_STOCK = None for every signal in the window). NSE keeps only about "
+    "20 sessions of 1-minute data, and its closing minutes are partial or estimated (older days "
+    "miss more), so these results are indicative only. Returns exclude brokerage, taxes and slippage."
+)
+
+
+def history_days():
+    """Calendar days of history requested from NSE."""
+
+    if SEARCH_HISTORY:
+        return max(NSE_HISTORY_DAYS, HISTORY_LOOKBACK_DAYS)
+
+    return NSE_HISTORY_DAYS
 
 
 # =============================================================================
@@ -1150,7 +1215,7 @@ def nse_raw_minutes(symbol, shift):
 
     now_shifted = int(time.time()) + IST_OFFSET_SECONDS
     # History is cut by whole sessions: start at an IST midnight.
-    first_day = ((now_shifted - NSE_HISTORY_DAYS * 86400) // 86400) * 86400
+    first_day = ((now_shifted - history_days() * 86400) // 86400) * 86400
 
     result = nse_get(NSE_HISTORY_URL, {
         "chartType": "I",
@@ -1195,7 +1260,7 @@ def nse_fetch_minutes(symbol, shift):
 
             # Nothing traded at all in the whole window: no data, not an error.
             if zero_volume == len(frame):
-                raise NseNoData(f"no traded candles in the last {NSE_HISTORY_DAYS} days | e.g. {symbol}")
+                raise NseNoData(f"no traded candles in the last {history_days()} days | e.g. {symbol}")
 
             raise RuntimeError(
                 f"all NSE candles were dropped by cleaning | e.g. {symbol}: "
@@ -1290,6 +1355,9 @@ def nse_preflight():
             if first == 915 and last in (1528, 1529):
                 _nse_calibration.update(
                     ok=True,
+                    # The reference stock trades every day, so its complete
+                    # sessions are the market's trading days.
+                    days=sorted(d[0] for d in full),
                     detail=(
                         f"NSE candle times verified on {symbol} ({date}: {count} candles, "
                         f"{hm_text(first)} to {hm_text(last)}; manual shift {shift:+d} min)"
@@ -1620,8 +1688,17 @@ def evaluate_rows(rows):
             "note": "no completed trading day of data before today",
         }
 
-    previous_day = dates[-1]
-    day_rows = rows[rows["date"] == previous_day]
+    return evaluate_session(rows, dates[-1], entry)
+
+
+def evaluate_session(rows, previous_day, entry, day_rows=None):
+    """The seven rules applied to ONE session (`previous_day`), whether that is
+    the latest completed one or an earlier one. `entry` is the entry day label
+    shown with the result. `day_rows` may be given if the caller already has the
+    session's 1-minute rows. See evaluate_rows for the rules."""
+
+    if day_rows is None:
+        day_rows = rows[rows["date"] == previous_day]
 
     by_tf = {
         "1m": day_map(day_rows),
@@ -1755,6 +1832,345 @@ def evaluate_rows(rows):
 
 
 # =============================================================================
+# HISTORICAL SIGNALS AND TRADE REPLAY
+# =============================================================================
+
+def session_is_complete(day):
+    """True once a trading day is finished and its candles are final."""
+
+    ctx = get_run_context()
+
+    return day < ctx["today"] or (day == ctx["today"] and ctx["today_complete"])
+
+
+def hm_to_minutes(hm):
+    return (int(hm) // 100) * 60 + int(hm) % 100
+
+
+def market_calendar(rows):
+    """The market's completed trading days: those a liquid reference stock
+    traded fully (checked before the scan). Falls back to the stock's own days."""
+
+    days = _nse_calibration.get("days")
+
+    if not days:
+        days = sorted(set(rows["date"].unique()))
+
+    return [d for d in days if session_is_complete(d)]
+
+
+def quick_check(day_rows):
+    """Cheap necessary conditions of the strategy (the 1-minute rules and the
+    09:15 trend), used to skip most sessions before the full evaluation. It can
+    only reject sessions the full rules would reject too."""
+
+    candle = {
+        int(h): (o, c) for h, o, c in zip(day_rows["hm"], day_rows["open"], day_rows["close"])
+    }
+    volume = dict(zip(day_rows["hm"].astype(int), day_rows["volume"]))
+
+    if 915 not in candle or 1528 not in candle or 1529 not in candle:
+        return False
+
+    t_28 = candle_direction(*candle[1528])
+    t_29 = candle_direction(*candle[1529])
+    t_915 = candle_direction(*candle[915])
+
+    if t_28 == 0 or t_28 != t_29 or t_915 != t_28:
+        return False
+
+    return volume[1528] > volume[1529]
+
+
+def trade_outcome(groups, calendar, day, direction):
+    """Replay the trade for a signal on `day`: entry = the 09:15 open of the next
+    trading day, exit = the price at EXIT_TIME_LABEL (EXIT_PRICE). Returns a dict:
+    state (WIN / LOSS / FLAT / PENDING / NO_DATA), entry_day, entry and exit
+    times and prices, move_pct (the stock's change), trade_pct (the change in the
+    signal's direction), best_pct / worst_pct (the best and worst point reached on
+    the way, in the signal's direction) and a note."""
+
+    result = {"state": "PENDING", "entry_day": None, "note": ""}
+    later = [d for d in calendar if d > day]
+
+    if not later:
+        result["note"] = "entry day is not in the data yet"
+        return result
+
+    entry_day = later[0]
+    result["entry_day"] = entry_day
+
+    if not session_is_complete(entry_day):
+        result["note"] = "entry session is not finished yet"
+        return result
+
+    session = groups.get(entry_day)
+
+    if session is None or session.empty:
+        result.update(state="NO_DATA", note="no candles on the entry day")
+        return result
+
+    session = session.sort_values("hm")
+    opening = session[session["hm"] >= 915]
+
+    if opening.empty:
+        result.update(state="NO_DATA", note="no candles on the entry day")
+        return result
+
+    entry_hm = int(opening["hm"].iloc[0])
+
+    if hm_to_minutes(entry_hm) - hm_to_minutes(915) > ENTRY_MAX_DELAY_MINUTES:
+        result.update(
+            state="NO_DATA",
+            note=f"first trade on the entry day was at {hm_text(entry_hm)}, no 09:15 entry price",
+        )
+        return result
+
+    entry_price = float(opening["open"].iloc[0])
+    exit_hm = int(EXIT_TIME_LABEL.replace(":", ""))
+    exit_row = session[session["hm"] == exit_hm]
+    uses_close = EXIT_PRICE == "close"
+    note = ""
+
+    if exit_row.empty:
+        earlier = session[(session["hm"] < exit_hm) & (session["hm"] >= entry_hm)]
+
+        if earlier.empty:
+            result.update(state="NO_DATA", note=f"no candle at {EXIT_TIME_LABEL}")
+            return result
+
+        exit_row = earlier.tail(1)
+        uses_close = True
+        note = f"{EXIT_TIME_LABEL} candle missing: used the {hm_text(int(exit_row['hm'].iloc[0]))} close"
+
+    exit_price = float(exit_row["close" if uses_close else "open"].iloc[0])
+    actual_exit_hm = int(exit_row["hm"].iloc[0])
+
+    # The way from entry to exit (an exit at a candle's open does not include
+    # that candle's own range).
+    last_hm = actual_exit_hm if uses_close else actual_exit_hm - 1
+    path = session[(session["hm"] >= entry_hm) & (session["hm"] <= last_hm)]
+
+    side = 1 if direction == "LONG" else -1
+    move_pct = (exit_price / entry_price - 1.0) * 100.0
+    trade_pct = move_pct * side
+
+    if path.empty:
+        best_pct = worst_pct = trade_pct
+    elif side == 1:
+        best_pct = (float(path["high"].max()) / entry_price - 1.0) * 100.0
+        worst_pct = (float(path["low"].min()) / entry_price - 1.0) * 100.0
+    else:
+        best_pct = (1.0 - float(path["low"].min()) / entry_price) * 100.0
+        worst_pct = (1.0 - float(path["high"].max()) / entry_price) * 100.0
+
+    best_pct, worst_pct = max(best_pct, trade_pct), min(worst_pct, trade_pct)
+    rounded = round(trade_pct, 2)
+
+    result.update(
+        state="WIN" if rounded > 0 else "LOSS" if rounded < 0 else "FLAT",
+        entry_hm=entry_hm, entry_price=entry_price,
+        exit_hm=actual_exit_hm, exit_price=exit_price,
+        move_pct=move_pct, trade_pct=trade_pct,
+        best_pct=best_pct, worst_pct=worst_pct,
+        note=note,
+    )
+
+    return result
+
+
+def find_historical_signals(rows):
+    """Search a stock's earlier sessions, newest first, for signals (the same
+    seven rules as today's scan) and replay each trade. Stops after
+    HISTORY_MAX_SIGNALS_PER_STOCK signals (default 1); a stock with none returns
+    an empty list. The latest completed session is today's signal, not history."""
+
+    calendar = market_calendar(rows)
+
+    if len(calendar) < 2:
+        return []
+
+    groups = {day: group for day, group in rows.groupby("date")}
+    found = []
+
+    for day in reversed(calendar[:-1]):
+        session = groups.get(day)
+
+        if session is None or session.empty or not quick_check(session):
+            continue
+
+        later = [d for d in calendar if d > day]
+        result = evaluate_session(rows, day, later[0] if later else None, day_rows=session)
+
+        if result.get("status") != "PASS":
+            continue
+
+        found.append({
+            "signal_day": day,
+            "entry_day": later[0] if later else None,
+            "direction": result["direction"],
+            "vol_estimated": bool(result.get("vol_estimated")),
+            "outcome": trade_outcome(groups, calendar, day, result["direction"]),
+        })
+
+        if HISTORY_MAX_SIGNALS_PER_STOCK and len(found) >= HISTORY_MAX_SIGNALS_PER_STOCK:
+            break
+
+    return found
+
+
+def history_signals(results):
+    """Every past signal found, newest first: [{symbol, signal_day, ...}]."""
+
+    items = [
+        {"symbol": r["symbol"], **h}
+        for r in results for h in (r.get("history") or [])
+    ]
+
+    items.sort(key=lambda x: (x["signal_day"], x["symbol"]), reverse=True)
+
+    return items
+
+
+def backtest_stats(items):
+    """Summary of the replayed past signals that have a finished outcome, or
+    None when there are none."""
+
+    done = [x for x in items if x["outcome"]["state"] in ("WIN", "LOSS", "FLAT")]
+
+    if not done:
+        return None
+
+    def group(subset):
+        returns = [x["outcome"]["trade_pct"] for x in subset]
+        wins = [r for r in returns if round(r, 2) > 0]
+        losses = [r for r in returns if round(r, 2) < 0]
+
+        return {
+            "n": len(subset),
+            "wins": len(wins),
+            "losses": len(losses),
+            "flats": len(subset) - len(wins) - len(losses),
+            "win_rate": 100.0 * len(wins) / len(subset) if subset else 0.0,
+            "avg": sum(returns) / len(returns) if returns else 0.0,
+            "median": statistics.median(returns) if returns else 0.0,
+            "total": sum(returns),
+            "avg_win": sum(wins) / len(wins) if wins else 0.0,
+            "avg_loss": sum(losses) / len(losses) if losses else 0.0,
+            "profit_factor": (sum(wins) / -sum(losses)) if losses else None,
+        }
+
+    stats = group(done)
+    best = max(done, key=lambda x: x["outcome"]["trade_pct"])
+    worst = min(done, key=lambda x: x["outcome"]["trade_pct"])
+
+    stats.update(
+        best=(best["symbol"], best["outcome"]["trade_pct"]),
+        worst=(worst["symbol"], worst["outcome"]["trade_pct"]),
+        avg_drawdown=sum(x["outcome"]["worst_pct"] for x in done) / len(done),
+        long=group([x for x in done if x["direction"] == "LONG"]),
+        short=group([x for x in done if x["direction"] == "SHORT"]),
+        pending=sum(1 for x in items if x["outcome"]["state"] == "PENDING"),
+        no_data=sum(1 for x in items if x["outcome"]["state"] == "NO_DATA"),
+    )
+
+    return stats
+
+
+def pct_text(value):
+    return "-" if value is None else f"{value:+.2f}%"
+
+
+def history_console(items):
+    """Plain-text version of the past signals and the backtest summary."""
+
+    if not items:
+        return "  No past signals were found."
+
+    lines = []
+
+    for x in items:
+        o = x["outcome"]
+
+        if o["state"] in ("WIN", "LOSS", "FLAT"):
+            detail = (
+                f"entry {o['entry_day']} {hm_text(o['entry_hm'])} @ {o['entry_price']:.2f}, "
+                f"exit {hm_text(o['exit_hm'])} @ {o['exit_price']:.2f}: stock {pct_text(o['move_pct'])}, "
+                f"trade {pct_text(o['trade_pct'])}  [{o['state']}]"
+            )
+        else:
+            detail = f"[{o['state']}] {o['note']}"
+
+        lines.append(
+            f"  {x['symbol']:<14}{x['direction']:<6}signal {x['signal_day']}   {detail}"
+        )
+
+    stats = backtest_stats(items)
+
+    if stats:
+        factor = f"{stats['profit_factor']:.2f}" if stats["profit_factor"] is not None else "n/a"
+        lines += [
+            "",
+            f"  BACKTEST over {stats['n']} past signals: {stats['wins']} wins / {stats['losses']} losses / "
+            f"{stats['flats']} flat, win rate {stats['win_rate']:.1f}%",
+            f"  average trade {pct_text(stats['avg'])}, median {pct_text(stats['median'])}, "
+            f"total {pct_text(stats['total'])}, profit factor {factor}",
+            f"  average win {pct_text(stats['avg_win'])}, average loss {pct_text(stats['avg_loss'])}, "
+            f"average worst point on the way {pct_text(stats['avg_drawdown'])}",
+            f"  best {stats['best'][0]} {pct_text(stats['best'][1])}, worst {stats['worst'][0]} {pct_text(stats['worst'][1])}",
+        ]
+
+        for name in ("long", "short"):
+            g = stats[name]
+
+            if g["n"]:
+                lines.append(
+                    f"  {name.upper():<5}: {g['n']} trades, win rate {g['win_rate']:.1f}%, "
+                    f"average {pct_text(g['avg'])}"
+                )
+
+    return "\n".join(lines)
+
+
+def write_history_csv(items):
+    """Save the past signals to HISTORY_CSV_FILE (nothing is written when there
+    are none)."""
+
+    if not items:
+        return
+
+    columns = [
+        "symbol", "direction", "signal_day", "entry_day", "entry_time", "entry_price",
+        "exit_time", "exit_price", "stock_move_pct", "trade_return_pct",
+        "max_gain_pct", "max_drawdown_pct", "result", "volume_estimated", "note",
+    ]
+
+    try:
+        with open(HISTORY_CSV_FILE, "w", newline="", encoding="utf-8") as file:
+            writer = csv.writer(file)
+            writer.writerow(columns)
+
+            for x in items:
+                o = x["outcome"]
+                finished = o["state"] in ("WIN", "LOSS", "FLAT")
+
+                writer.writerow([
+                    x["symbol"], x["direction"], x["signal_day"], o.get("entry_day") or "",
+                    hm_text(o["entry_hm"]) if finished else "",
+                    f"{o['entry_price']:.2f}" if finished else "",
+                    hm_text(o["exit_hm"]) if finished else "",
+                    f"{o['exit_price']:.2f}" if finished else "",
+                    f"{o['move_pct']:.3f}" if finished else "",
+                    f"{o['trade_pct']:.3f}" if finished else "",
+                    f"{o['best_pct']:.3f}" if finished else "",
+                    f"{o['worst_pct']:.3f}" if finished else "",
+                    o["state"], "yes" if x.get("vol_estimated") else "", o.get("note", ""),
+                ])
+    except OSError as e:
+        print(f"Could not write {HISTORY_CSV_FILE}: {e}")
+
+
+# =============================================================================
 # SCAN ONE SYMBOL
 # =============================================================================
 
@@ -1803,6 +2219,14 @@ def scan_one_symbol(symbol):
         result["symbol"] = symbol
         result["data_status"] = info
         result["source"] = "NSE"
+
+        # Past signals: a problem here must never lose today's result.
+        if SEARCH_HISTORY:
+            try:
+                result["history"] = find_historical_signals(rows)
+            except Exception as e:
+                result["history"] = []
+                result["history_error"] = f"{type(e).__name__}: {e}"[:160]
 
         return result
 
@@ -2082,6 +2506,9 @@ h1 { margin-bottom: 5px; }
     font-size: 11px; font-weight: bold;
 }
 .tag.warn { background: #fff3cd; color: #6b5200; }
+.win { color: #08752f; font-weight: bold; }
+.loss { color: #a52222; font-weight: bold; }
+.flat { color: #777; font-weight: bold; }
 .table-wrap { overflow-x: auto; }
 table {
     width: 100%; border-collapse: collapse; background: white; font-size: 13px;
@@ -2390,6 +2817,106 @@ def unscanned_html(results):
     return '<div class="warn">' + "<br>".join(esc(line) for line in lines) + "</div>"
 
 
+def history_html(results):
+    """The past-signals section: backtest summary tiles and one row per past
+    signal with the replayed trade."""
+
+    if not SEARCH_HISTORY:
+        return ""
+
+    items = history_signals(results)
+    stats = backtest_stats(items)
+
+    if not items:
+        return (
+            '<div class="match-box"><h2>Historical signals (backtest)</h2>'
+            '<div class="none">No stock had a past signal in the history searched.</div>'
+            f'<p class="none">{esc(HISTORY_NOTE)}</p></div>'
+        )
+
+    tiles = ""
+
+    if stats:
+        factor = f"{stats['profit_factor']:.2f}" if stats["profit_factor"] is not None else "n/a"
+
+        for value, label in (
+            (stats["n"], "Past signals replayed"),
+            (f"{stats['win_rate']:.1f}%", "Win rate"),
+            (f"{stats['wins']} / {stats['losses']} / {stats['flats']}", "Wins / losses / flat"),
+            (pct_text(stats["avg"]), "Average trade"),
+            (pct_text(stats["median"]), "Median trade"),
+            (pct_text(stats["total"]), "Sum of trades"),
+            (factor, "Profit factor"),
+            (pct_text(stats["avg_win"]), "Average win"),
+            (pct_text(stats["avg_loss"]), "Average loss"),
+            (pct_text(stats["avg_drawdown"]), "Average worst point"),
+            (f"{esc(stats['best'][0])} {pct_text(stats['best'][1])}", "Best trade"),
+            (f"{esc(stats['worst'][0])} {pct_text(stats['worst'][1])}", "Worst trade"),
+        ):
+            tiles += f'<div class="stat"><b>{value}</b>{esc(label)}</div>'
+
+        for name in ("long", "short"):
+            g = stats[name]
+
+            if g["n"]:
+                tiles += (
+                    f'<div class="stat"><b>{g["win_rate"]:.1f}%</b>'
+                    f'{name.upper()}: {g["n"]} trades, average {pct_text(g["avg"])}</div>'
+                )
+
+        if stats["pending"] or stats["no_data"]:
+            tiles += (
+                f'<div class="stat"><b>{stats["pending"]} / {stats["no_data"]}</b>'
+                f'Pending / no entry-exit data</div>'
+            )
+
+    rows = ""
+
+    for x in items:
+        o = x["outcome"]
+        finished = o["state"] in ("WIN", "LOSS", "FLAT")
+        css = {"WIN": "win", "LOSS": "loss", "FLAT": "flat"}.get(o["state"], "skip")
+        direction_css = "long" if x["direction"] == "LONG" else "short"
+
+        if finished:
+            entry = f'{esc(o["entry_day"])} {hm_text(o["entry_hm"])}<br>@ {o["entry_price"]:.2f}'
+            exit_ = f'{hm_text(o["exit_hm"])}<br>@ {o["exit_price"]:.2f}'
+            move, trade = pct_text(o["move_pct"]), pct_text(o["trade_pct"])
+            extremes = f'{pct_text(o["best_pct"])} / {pct_text(o["worst_pct"])}'
+        else:
+            entry = esc(o.get("entry_day") or DASH)
+            exit_ = move = trade = extremes = DASH
+
+        notes = []
+
+        if x.get("vol_estimated"):
+            notes.append("closing volume estimated")
+
+        if o.get("note"):
+            notes.append(o["note"])
+
+        rows += (
+            f'<tr><td class="symbol">{esc(x["symbol"])}</td>'
+            f'<td><span class="direction {direction_css}">{esc(x["direction"])}</span></td>'
+            f'<td>{esc(x["signal_day"])}</td><td>{entry}</td><td>{exit_}</td>'
+            f'<td>{move}</td><td class="{css}">{trade}</td><td>{extremes}</td>'
+            f'<td class="{css}">{esc(o["state"])}</td>'
+            f'<td><small>{esc("; ".join(notes))}</small></td></tr>'
+        )
+
+    return (
+        '<div class="match-box"><h2>Historical signals (backtest)</h2>'
+        f'<p class="none">{esc(HISTORY_NOTE)}</p>'
+        f'<div class="stats">{tiles}</div>'
+        '<div class="table-wrap"><table><thead><tr>'
+        '<th>Symbol</th><th>Direction</th><th>Signal session</th><th>Entry (09:15 open)</th>'
+        f'<th>Exit ({esc(EXIT_TIME_LABEL)} {esc(EXIT_PRICE)})</th><th>Stock move</th>'
+        '<th>Trade return<br><small>in the signal direction</small></th>'
+        '<th>Best / worst point<br><small>on the way</small></th><th>Result</th><th>Notes</th>'
+        f'</tr></thead><tbody>{rows}</tbody></table></div></div>'
+    )
+
+
 def build_table_row(r):
 
     details = r.get("details")
@@ -2539,6 +3066,7 @@ def generate_html_report(results, elapsed, universe_source, run_note=None):
     stats = [
         (len(results), "Stocks scanned"),
         (len(matches), "Matches"),
+        *(((len(history_signals(results)), "Past signals"),) if SEARCH_HISTORY else ()),
         (longs, "Long"),
         (shorts, "Short"),
         (count("FAIL"), "No match"),
@@ -2599,6 +3127,8 @@ Entry: {esc(fmt_day(entry_day))} at the 09:15 open &nbsp;|&nbsp; Exit: {esc(EXIT
 <div class="matches">{match_html}</div>
 </div>
 
+{history_html(results)}
+
 <div class="table-wrap">
 <table>
 <thead>
@@ -2638,7 +3168,11 @@ opposite trends.<br>
 Trend = candle colour (close vs open); a flat candle has no trend, so it is never
 the same as another.<br>
 {esc(direction_text)}<br>
-<b>Entry:</b> the 09:15 open on entry day. <b>Exit:</b> {esc(EXIT_TIME_LABEL)}.<br><br>
+<b>Entry:</b> the 09:15 open on entry day. <b>Exit:</b> {esc(EXIT_TIME_LABEL)}.<br>
+<b>Historical signals:</b> each stock's earlier sessions are searched newest first with the same
+rules, stopping at the first past signal; the trade is replayed (entry 09:15 open, exit
+{esc(EXIT_TIME_LABEL)} {esc(EXIT_PRICE)}) and the stock's move and the trade's return in the signal
+direction are shown. {esc(HISTORY_NOTE)}<br><br>
 <b>Data notes:</b> all candles come from NSE's charting feed; no other source is used. NSE is
 downloaded as 1-minute candles, and the 3-minute and 15-minute candles are built from them on a
 09:15 grid (open = first, close = last, volume = sum). <b>{esc(NSE_FEED_NOTE)}</b> Prices are rounded to 2 decimals;
@@ -2709,6 +3243,17 @@ def print_audit(r):
 
     if r.get("direction"):
         print("  Direction:", r["direction"])
+
+    if SEARCH_HISTORY:
+        past = [{"symbol": r.get("symbol"), **h} for h in (r.get("history") or [])]
+
+        print("  Past signal:" if past else "  Past signal: none in the history searched")
+
+        if past:
+            print(history_console(past))
+
+        if r.get("history_error"):
+            print("  history search error:", r["history_error"])
 
 
 def audit_symbols(symbols):
@@ -2787,7 +3332,7 @@ def nse_debug(symbols):
     now_shifted = int(time.time()) + IST_OFFSET_SECONDS
     params = {
         "chartType": "I",
-        "fromDate": ((now_shifted - NSE_HISTORY_DAYS * 86400) // 86400) * 86400,
+        "fromDate": ((now_shifted - history_days() * 86400) // 86400) * 86400,
         "symbol": match["symbol"],
         "symbolType": match.get("type") or "Equity",
         "timeInterval": 60,
@@ -2936,6 +3481,18 @@ def main():
             )
     else:
         print("NO MATCHES.")
+
+    if SEARCH_HISTORY:
+        past = history_signals(results)
+
+        print()
+        print(f"HISTORICAL SIGNALS (newest first; {len(past)} found, "
+              f"up to {HISTORY_MAX_SIGNALS_PER_STOCK or 'all'} per stock):")
+        print(history_console(past))
+        write_history_csv(past)
+
+        if past:
+            print(f"  saved to {HISTORY_CSV_FILE}")
 
     unscanned = unscanned_lines(results)
 
