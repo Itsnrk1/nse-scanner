@@ -86,7 +86,7 @@ small { color: #777; font-size: 10px; }
 <h1>NSE Momentum Scanner</h1>
 
 <div class="subtitle">
-Generated: 2026-11-30 20:55:44 IST<br>
+Generated: 2026-12-01 05:17:23 IST<br>
 Universe: NSE official equity list (all EQ)<br>
 Data: NSE charting feed only - 1-minute candles, with 3-minute and 15-minute candles built on the 09:15 grid<br>
 Rules: 15m volume | 3m volume + same trend | 1m volume + same trend | aligned second-last trend | morning (09:15) trend<br>
@@ -94,18 +94,18 @@ Previous day: Mon 30 Nov 2026<br>
 Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 </div>
 
-<div class="note">The market has closed, so today&#x27;s session (Mon 30 Nov 2026) is used as the latest completed session. Entry is the next trading day, Tue 1 Dec 2026.</div><div class="note">NSE feed limits: one row near the close (15:28 or 15:29) carries the whole day&#x27;s volume and is corrected to an estimate (marked &#x27;est.&#x27;); NSE has no 1-minute rows for 15:16-15:19, so the 15m 15:15 candle&#x27;s volume is understated. Closing-volume rules use these numbers as they are; set ESTIMATED_VOLUME_BLOCKS_SIGNAL = True to refuse signals that rest on an estimate.</div><div class="note">NSE served 2429 stocks; 0 could not be read (errors).<br>NSE candle times verified on RELIANCE (2026-11-30: 370 candles, 09:15 to 15:28; manual shift +0 min)<br>NSE is working: every stock was read.<br>Why NSE had nothing for some stocks (top reasons):<br>1 x no data: NSE history returned no candles<br>      e.g. DCMFINSERV: {&quot;status&quot;: true}<br>1 x no data: not an EQ-series stock (NSE lists it as [&#x27;SPECTSTM-SM&#x27;])<br>      e.g. SPECTSTM</div>
+<div class="note">NSE feed limits: one row near the close (15:28 or 15:29) carries the whole day&#x27;s volume and is corrected to an estimate (marked &#x27;est.&#x27;); NSE has no 1-minute rows for 15:16-15:19, so the 15m 15:15 candle&#x27;s volume is understated. Closing-volume rules use these numbers as they are; set ESTIMATED_VOLUME_BLOCKS_SIGNAL = True to refuse signals that rest on an estimate.</div><div class="note">NSE served 2428 stocks; 0 could not be read (errors).<br>NSE candle times verified on RELIANCE (2026-11-30: 370 candles, 09:15 to 15:28; manual shift +0 min)<br>NSE is working: every stock was read.<br>Why NSE had nothing for some stocks (top reasons):<br>1 x no data: NSE history returned no candles<br>      e.g. DCMFINSERV: {&quot;status&quot;: true}<br>1 x no data: not an EQ-series stock (NSE lists it as [&#x27;INFINIUM-ST&#x27;])<br>      e.g. INFINIUM<br>1 x no data: not an EQ-series stock (NSE lists it as [&#x27;SPECTSTM-SM&#x27;])<br>      e.g. SPECTSTM</div>
 
-<div class="stats"><div class="stat"><b>2431</b>Stocks scanned</div><div class="stat"><b>5</b>Matches</div><div class="stat"><b>36</b>Past signals</div><div class="stat"><b>4</b>Long</div><div class="stat"><b>1</b>Short</div><div class="stat"><b>2408</b>No match</div><div class="stat"><b>16</b>Incomplete</div><div class="stat"><b>0</b>Stale</div><div class="stat"><b>2</b>No data</div><div class="stat"><b>0</b>Errors</div><div class="stat"><b>977.6s</b>Scan time</div></div>
+<div class="stats"><div class="stat"><b>2431</b>Stocks scanned</div><div class="stat"><b>5</b>Matches</div><div class="stat"><b>37</b>Past signals</div><div class="stat"><b>4</b>Long</div><div class="stat"><b>1</b>Short</div><div class="stat"><b>2407</b>No match</div><div class="stat"><b>16</b>Incomplete</div><div class="stat"><b>0</b>Stale</div><div class="stat"><b>3</b>No data</div><div class="stat"><b>0</b>Errors</div><div class="stat"><b>977.4s</b>Scan time</div></div>
 
-<div class="match-box"><h2>Where stocks dropped out</h2><div class="table-wrap"><table class="funnel"><tbody><tr><td>Stocks scanned</td><td>2431</td><td class="lost"></td></tr><tr><td>Data downloaded (no error / no-data)</td><td>2429</td><td class="lost">-2</td></tr><tr><td>A completed session found</td><td>2413</td><td class="lost">-16</td></tr><tr><td>All nine candles present</td><td>1470</td><td class="lost">-943</td></tr><tr><td>15m: 15:00 volume &gt; 15:15 volume</td><td>672</td><td class="lost">-798</td></tr><tr><td>3m: 15:24 volume &gt; 15:27 volume</td><td>442</td><td class="lost">-230</td></tr><tr><td>3m: 15:24 and 15:27 candles same trend</td><td>193</td><td class="lost">-249</td></tr><tr><td>1m: 15:28 volume &gt; 15:29 volume</td><td>119</td><td class="lost">-74</td></tr><tr><td>1m: 15:28 and 15:29 candles same trend</td><td>49</td><td class="lost">-70</td></tr><tr><td>Same trend: 15m 15:00 = 3m 15:24 = 1m 15:28</td><td>14</td><td class="lost">-35</td></tr><tr><td>Morning 09:15 candles (15m, 3m, 1m) share that trend</td><td>5</td><td class="lost">-9</td></tr><tr><td>SIGNALS SHOWN (same session as most stocks)</td><td>5</td><td class="lost"></td></tr></tbody></table></div><h2 style="margin-top:22px">Stocks missing each candle (of 2413 with a session)</h2><div class="table-wrap"><table class="funnel"><tbody><tr><td>15m 09:15</td><td>130</td></tr><tr><td>3m 09:15</td><td>350</td></tr><tr><td>1m 09:15</td><td>543</td></tr><tr><td>15m 15:00</td><td>78</td></tr><tr><td>15m 15:15</td><td>38</td></tr><tr><td>3m 15:24</td><td>349</td></tr><tr><td>3m 15:27</td><td>134</td></tr><tr><td>1m 15:28</td><td>399</td></tr><tr><td>1m 15:29</td><td>431</td></tr></tbody></table></div><h2 style="margin-top:22px">Closest misses (fail exactly one condition)</h2><p class="none">Not signals: each of these passed every condition except the one in brackets.</p><p>ABBOTINDIA [15m volume (15:00 &gt; 15:15)], ADFFOODS [15m volume (15:00 &gt; 15:15)], BAJAJCON [1m volume (15:28 &gt; 15:29)], BLUEJET [15m volume (15:00 &gt; 15:15)], BRIGADE [morning 09:15 candles], CLEAN [morning 09:15 candles], CMLL [morning 09:15 candles], EDELWEISS [3m volume (15:24 &gt; 15:27)], EPL [morning 09:15 candles], FRACTAL [morning 09:15 candles], GABRIEL [morning 09:15 candles], GESHIP [1m trend (15:28 and 15:29 same)], HOMEFIRST [morning 09:15 candles], ITI [15m volume (15:00 &gt; 15:15)], JKTYRE [morning 09:15 candles], KIRLOSENG [15m volume (15:00 &gt; 15:15)], MANOMAY [3m volume (15:24 &gt; 15:27)], PRSMJOHNSN [15m volume (15:00 &gt; 15:15)], SAKSOFT [15m volume (15:00 &gt; 15:15)], SAPPHIRE [morning 09:15 candles], SHRIPISTON [1m trend (15:28 and 15:29 same)], SRM [1m trend (15:28 and 15:29 same)], TECHNOE [1m trend (15:28 and 15:29 same)], ZAGGLE [1m trend (15:28 and 15:29 same)]</p></div>
+<div class="match-box"><h2>Where stocks dropped out</h2><div class="table-wrap"><table class="funnel"><tbody><tr><td>Stocks scanned</td><td>2431</td><td class="lost"></td></tr><tr><td>Data downloaded (no error / no-data)</td><td>2428</td><td class="lost">-3</td></tr><tr><td>A completed session found</td><td>2412</td><td class="lost">-16</td></tr><tr><td>All nine candles present</td><td>1469</td><td class="lost">-943</td></tr><tr><td>15m: 15:00 volume &gt; 15:15 volume</td><td>671</td><td class="lost">-798</td></tr><tr><td>3m: 15:24 volume &gt; 15:27 volume</td><td>441</td><td class="lost">-230</td></tr><tr><td>3m: 15:24 and 15:27 candles same trend</td><td>192</td><td class="lost">-249</td></tr><tr><td>1m: 15:28 volume &gt; 15:29 volume</td><td>119</td><td class="lost">-73</td></tr><tr><td>1m: 15:28 and 15:29 candles same trend</td><td>49</td><td class="lost">-70</td></tr><tr><td>Same trend: 15m 15:00 = 3m 15:24 = 1m 15:28</td><td>14</td><td class="lost">-35</td></tr><tr><td>Morning 09:15 candles (15m, 3m, 1m) share that trend</td><td>5</td><td class="lost">-9</td></tr><tr><td>SIGNALS SHOWN (same session as most stocks)</td><td>5</td><td class="lost"></td></tr></tbody></table></div><h2 style="margin-top:22px">Stocks missing each candle (of 2412 with a session)</h2><div class="table-wrap"><table class="funnel"><tbody><tr><td>15m 09:15</td><td>130</td></tr><tr><td>3m 09:15</td><td>350</td></tr><tr><td>1m 09:15</td><td>543</td></tr><tr><td>15m 15:00</td><td>78</td></tr><tr><td>15m 15:15</td><td>38</td></tr><tr><td>3m 15:24</td><td>349</td></tr><tr><td>3m 15:27</td><td>134</td></tr><tr><td>1m 15:28</td><td>399</td></tr><tr><td>1m 15:29</td><td>430</td></tr></tbody></table></div><h2 style="margin-top:22px">Closest misses (fail exactly one condition)</h2><p class="none">Not signals: each of these passed every condition except the one in brackets.</p><p>ABBOTINDIA [15m volume (15:00 &gt; 15:15)], ADFFOODS [15m volume (15:00 &gt; 15:15)], BAJAJCON [1m volume (15:28 &gt; 15:29)], BLUEJET [15m volume (15:00 &gt; 15:15)], BRIGADE [morning 09:15 candles], CLEAN [morning 09:15 candles], CMLL [morning 09:15 candles], EDELWEISS [3m volume (15:24 &gt; 15:27)], EPL [morning 09:15 candles], FRACTAL [morning 09:15 candles], GABRIEL [morning 09:15 candles], GESHIP [1m trend (15:28 and 15:29 same)], HOMEFIRST [morning 09:15 candles], ITI [15m volume (15:00 &gt; 15:15)], JKTYRE [morning 09:15 candles], KIRLOSENG [15m volume (15:00 &gt; 15:15)], MANOMAY [3m volume (15:24 &gt; 15:27)], PRSMJOHNSN [15m volume (15:00 &gt; 15:15)], SAKSOFT [15m volume (15:00 &gt; 15:15)], SAPPHIRE [morning 09:15 candles], SHRIPISTON [1m trend (15:28 and 15:29 same)], SRM [1m trend (15:28 and 15:29 same)], TECHNOE [1m trend (15:28 and 15:29 same)], ZAGGLE [1m trend (15:28 and 15:29 same)]</p></div>
 
 <div class="match-box">
 <h2>Matches</h2>
 <div class="matches"><div class="match"><span class="direction long">LONG</span><b>CYIENT</b><span class="date">Previous day: 2026-11-30</span></div><div class="match"><span class="direction long">LONG</span><b>M&amp;MFIN</b><span class="date">Previous day: 2026-11-30</span></div><div class="match"><span class="direction long">LONG</span><b>PPLPHARMA</b><span class="date">Previous day: 2026-11-30</span></div><div class="match"><span class="direction long">LONG</span><b>TSFINV</b><span class="date">Previous day: 2026-11-30</span></div><div class="match"><span class="direction short">SHORT</span><b>EMKAY</b><span class="date">Previous day: 2026-11-30</span></div></div>
 </div>
 
-<div class="match-box"><h2>Historical signals (backtest)</h2><p class="none">Past signals use the same seven rules on earlier sessions. A stock&#x27;s search stops at its most recent past signal, so this is a sample, not a full backtest (set HISTORY_MAX_SIGNALS_PER_STOCK = None for every signal in the window). NSE keeps only about 20 sessions of 1-minute data, and its closing minutes are partial or estimated (older days miss more), so these results are indicative only. Returns exclude brokerage, taxes and slippage.</p><div class="stats"><div class="stat"><b>36</b>Past signals replayed</div><div class="stat"><b>58.3%</b>Win rate</div><div class="stat"><b>21 / 15 / 0</b>Wins / losses / flat</div><div class="stat"><b>+0.31%</b>Average trade</div><div class="stat"><b>+0.45%</b>Median trade</div><div class="stat"><b>+11.20%</b>Sum of trades</div><div class="stat"><b>1.30</b>Profit factor</div><div class="stat"><b>+2.34%</b>Average win</div><div class="stat"><b>-2.53%</b>Average loss</div><div class="stat"><b>-2.36%</b>Average worst point</div><div class="stat"><b>AGIIL +8.42%</b>Best trade</div><div class="stat"><b>AEGISLOG -9.65%</b>Worst trade</div><div class="stat"><b>72.7%</b>LONG: 11 trades, average +1.81%</div><div class="stat"><b>52.0%</b>SHORT: 25 trades, average -0.35%</div></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Direction</th><th>Signal session</th><th>Entry (09:15 open)</th><th>Exit (15:27 open)</th><th>Stock move</th><th>Trade return<br><small>in the signal direction</small></th><th>Best / worst point<br><small>on the way</small></th><th>Result</th><th>Notes</th></tr></thead><tbody><tr><td class="symbol">WELCORP</td><td><span class="direction short">SHORT</span></td><td>2026-11-27</td><td>2026-11-30 09:15<br>@ 2335.00</td><td>15:27<br>@ 2326.70</td><td>-0.36%</td><td class="win">+0.36%</td><td>+1.50% / -1.06%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">ZAGGLE</td><td><span class="direction long">LONG</span></td><td>2026-11-26</td><td>2026-11-27 09:15<br>@ 160.35</td><td>15:27<br>@ 163.57</td><td>+2.01%</td><td class="win">+2.01%</td><td>+4.75% / -1.72%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">WELENT</td><td><span class="direction short">SHORT</span></td><td>2026-11-26</td><td>2026-11-27 09:15<br>@ 685.80</td><td>15:27<br>@ 692.80</td><td>+1.02%</td><td class="loss">-1.02%</td><td>+0.09% / -1.75%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">CERA</td><td><span class="direction short">SHORT</span></td><td>2026-11-25</td><td>2026-11-26 09:15<br>@ 5110.40</td><td>15:27<br>@ 5219.10</td><td>+2.13%</td><td class="loss">-2.13%</td><td>+0.20% / -3.32%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">APTUS</td><td><span class="direction short">SHORT</span></td><td>2026-11-23</td><td>2026-11-25 09:15<br>@ 192.49</td><td>15:27<br>@ 188.23</td><td>-2.21%</td><td class="win">+2.21%</td><td>+2.96% / -0.63%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">TEJASNET</td><td><span class="direction short">SHORT</span></td><td>2026-11-20</td><td>2026-11-23 09:15<br>@ 401.30</td><td>15:27<br>@ 399.15</td><td>-0.54%</td><td class="win">+0.54%</td><td>+0.87% / -3.15%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">MARKSANS</td><td><span class="direction short">SHORT</span></td><td>2026-11-19</td><td>2026-11-20 09:15<br>@ 296.55</td><td>15:27<br>@ 291.00</td><td>-1.87%</td><td class="win">+1.87%</td><td>+2.75% / -0.22%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">ROTO</td><td><span class="direction short">SHORT</span></td><td>2026-11-18</td><td>2026-11-19 09:15<br>@ 73.61</td><td>15:27<br>@ 71.63</td><td>-2.69%</td><td class="win">+2.69%</td><td>+3.00% / -0.18%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">MSTCLTD</td><td><span class="direction long">LONG</span></td><td>2026-11-18</td><td>2026-11-19 09:15<br>@ 698.00</td><td>15:27<br>@ 676.00</td><td>-3.15%</td><td class="loss">-3.15%</td><td>+0.73% / -3.30%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">HNDFDS</td><td><span class="direction long">LONG</span></td><td>2026-11-18</td><td>2026-11-19 09:15<br>@ 535.00</td><td>15:27<br>@ 550.95</td><td>+2.98%</td><td class="win">+2.98%</td><td>+3.10% / -0.25%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">INDOMIM</td><td><span class="direction short">SHORT</span></td><td>2026-11-17</td><td>2026-11-18 09:15<br>@ 1210.20</td><td>15:27<br>@ 1195.60</td><td>-1.21%</td><td class="win">+1.21%</td><td>+1.83% / -0.69%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">FINCABLES</td><td><span class="direction short">SHORT</span></td><td>2026-11-17</td><td>2026-11-18 09:15<br>@ 1225.00</td><td>15:27<br>@ 1181.10</td><td>-3.58%</td><td class="win">+3.58%</td><td>+3.67% / -0.41%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">REDINGTON</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 342.10</td><td>15:27<br>@ 342.60</td><td>+0.15%</td><td class="loss">-0.15%</td><td>+1.11% / -1.62%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">PTC</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 136.74</td><td>15:27<br>@ 135.75</td><td>-0.72%</td><td class="win">+0.72%</td><td>+0.80% / -0.15%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">BLSPOLY</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 269.71</td><td>15:27<br>@ 271.90</td><td>+0.81%</td><td class="loss">-0.81%</td><td>+0.59% / -6.84%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">BLS</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 225.15</td><td>15:27<br>@ 227.97</td><td>+1.25%</td><td class="loss">-1.25%</td><td>+0.94% / -1.40%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">AURIONPRO</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 562.10</td><td>15:27<br>@ 562.50</td><td>+0.07%</td><td class="loss">-0.07%</td><td>+0.83% / -1.93%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">CCAVENUE</td><td><span class="direction short">SHORT</span></td><td>2026-11-13</td><td>2026-11-16 09:15<br>@ 125.24</td><td>15:27<br>@ 120.57</td><td>-3.73%</td><td class="win">+3.73%</td><td>+4.18% / +0.00%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">UNIVCABLES</td><td><span class="direction long">LONG</span></td><td>2026-11-12</td><td>2026-11-13 09:15<br>@ 1203.80</td><td>15:27<br>@ 1199.20</td><td>-0.38%</td><td class="loss">-0.38%</td><td>+2.10% / -1.97%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">PCBL</td><td><span class="direction long">LONG</span></td><td>2026-11-12</td><td>2026-11-13 09:15<br>@ 283.05</td><td>15:27<br>@ 283.15</td><td>+0.04%</td><td class="win">+0.04%</td><td>+1.80% / -0.95%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">FEDFINA</td><td><span class="direction long">LONG</span></td><td>2026-11-11</td><td>2026-11-12 09:15<br>@ 158.86</td><td>15:27<br>@ 164.18</td><td>+3.35%</td><td class="win">+3.35%</td><td>+3.74% / -0.02%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">THOMASCOOK</td><td><span class="direction long">LONG</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 102.85</td><td>15:27<br>@ 103.91</td><td>+1.03%</td><td class="win">+1.03%</td><td>+2.94% / -0.54%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">TARC</td><td><span class="direction short">SHORT</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 128.28</td><td>15:27<br>@ 135.31</td><td>+5.48%</td><td class="loss">-5.48%</td><td>+0.00% / -8.67%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">ARCIL</td><td><span class="direction short">SHORT</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 126.55</td><td>15:27<br>@ 125.60</td><td>-0.75%</td><td class="win">+0.75%</td><td>+1.21% / -3.20%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">ACE</td><td><span class="direction long">LONG</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 1178.00</td><td>15:27<br>@ 1165.00</td><td>-1.10%</td><td class="loss">-1.10%</td><td>+0.59% / -1.27%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">SPLPETRO</td><td><span class="direction short">SHORT</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 696.00</td><td>15:27<br>@ 692.20</td><td>-0.55%</td><td class="win">+0.55%</td><td>+1.95% / +0.00%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">PRIVISCL</td><td><span class="direction short">SHORT</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 3260.10</td><td>15:27<br>@ 3362.10</td><td>+3.13%</td><td class="loss">-3.13%</td><td>+1.23% / -3.86%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">ASHAPURMIN</td><td><span class="direction short">SHORT</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 409.10</td><td>15:27<br>@ 416.65</td><td>+1.85%</td><td class="loss">-1.85%</td><td>+0.70% / -4.03%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">AGIIL</td><td><span class="direction long">LONG</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 277.05</td><td>15:27<br>@ 300.38</td><td>+8.42%</td><td class="win">+8.42%</td><td>+11.46% / -3.13%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">KALAMANDIR</td><td><span class="direction short">SHORT</span></td><td>2026-11-04</td><td>2026-11-05 09:15<br>@ 77.50</td><td>15:27<br>@ 82.30</td><td>+6.19%</td><td class="loss">-6.19%</td><td>+4.43% / -8.30%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">EPL</td><td><span class="direction short">SHORT</span></td><td>2026-11-04</td><td>2026-11-05 09:15<br>@ 233.88</td><td>15:27<br>@ 228.91</td><td>-2.13%</td><td class="win">+2.13%</td><td>+2.45% / -3.04%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">MVELECTRO</td><td><span class="direction long">LONG</span></td><td>2026-11-03</td><td>2026-11-04 09:15<br>@ 733.05</td><td>15:27<br>@ 780.00</td><td>+6.40%</td><td class="win">+6.40%</td><td>+7.04% / -0.88%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">AEGISLOG</td><td><span class="direction short">SHORT</span></td><td>2026-11-03</td><td>2026-11-04 09:15<br>@ 1142.90</td><td>15:27<br>@ 1253.20</td><td>+9.65%</td><td class="loss">-9.65%</td><td>+2.99% / -9.81%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">TI</td><td><span class="direction short">SHORT</span></td><td>2026-11-02</td><td>2026-11-03 09:15<br>@ 484.30</td><td>15:27<br>@ 463.95</td><td>-4.20%</td><td class="win">+4.20%</td><td>+4.40% / -0.53%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">PAUSHAKLTD</td><td><span class="direction long">LONG</span></td><td>2026-11-02</td><td>2026-11-03 09:16<br>@ 610.95</td><td>15:27<br>@ 613.05</td><td>+0.34%</td><td class="win">+0.34%</td><td>+1.31% / -1.30%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">AEROPLANE</td><td><span class="direction short">SHORT</span></td><td>2026-11-02</td><td>2026-11-03 09:15<br>@ 214.07</td><td>15:27<br>@ 217.36</td><td>+1.54%</td><td class="loss">-1.54%</td><td>+0.01% / -4.94%</td><td class="loss">LOSS</td><td><small></small></td></tr></tbody></table></div></div>
+<div class="match-box"><h2>Historical signals (backtest)</h2><p class="none">Past signals use the same seven rules on earlier sessions. A stock&#x27;s search stops at its most recent past signal, so this is a sample, not a full backtest (set HISTORY_MAX_SIGNALS_PER_STOCK = None for every signal in the window). NSE keeps only about 20 sessions of 1-minute data, and its closing minutes are partial or estimated (older days miss more), so these results are indicative only. Returns exclude brokerage, taxes and slippage.</p><div class="stats"><div class="stat"><b>37</b>Past signals replayed</div><div class="stat"><b>56.8%</b>Win rate</div><div class="stat"><b>21 / 16 / 0</b>Wins / losses / flat</div><div class="stat"><b>+0.24%</b>Average trade</div><div class="stat"><b>+0.36%</b>Median trade</div><div class="stat"><b>+9.00%</b>Sum of trades</div><div class="stat"><b>1.22</b>Profit factor</div><div class="stat"><b>+2.34%</b>Average win</div><div class="stat"><b>-2.51%</b>Average loss</div><div class="stat"><b>-2.39%</b>Average worst point</div><div class="stat"><b>AGIIL +8.42%</b>Best trade</div><div class="stat"><b>AEGISLOG -9.65%</b>Worst trade</div><div class="stat"><b>72.7%</b>LONG: 11 trades, average +1.81%</div><div class="stat"><b>50.0%</b>SHORT: 26 trades, average -0.42%</div></div><div class="table-wrap"><table><thead><tr><th>Symbol</th><th>Direction</th><th>Signal session</th><th>Entry (09:15 open)</th><th>Exit (15:27 open)</th><th>Stock move</th><th>Trade return<br><small>in the signal direction</small></th><th>Best / worst point<br><small>on the way</small></th><th>Result</th><th>Notes</th></tr></thead><tbody><tr><td class="symbol">WELCORP</td><td><span class="direction short">SHORT</span></td><td>2026-11-27</td><td>2026-11-30 09:15<br>@ 2335.00</td><td>15:27<br>@ 2326.70</td><td>-0.36%</td><td class="win">+0.36%</td><td>+1.50% / -1.06%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">ZAGGLE</td><td><span class="direction long">LONG</span></td><td>2026-11-26</td><td>2026-11-27 09:15<br>@ 160.35</td><td>15:27<br>@ 163.57</td><td>+2.01%</td><td class="win">+2.01%</td><td>+4.75% / -1.72%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">WELENT</td><td><span class="direction short">SHORT</span></td><td>2026-11-26</td><td>2026-11-27 09:15<br>@ 685.80</td><td>15:27<br>@ 692.80</td><td>+1.02%</td><td class="loss">-1.02%</td><td>+0.09% / -1.75%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">CERA</td><td><span class="direction short">SHORT</span></td><td>2026-11-25</td><td>2026-11-26 09:15<br>@ 5110.40</td><td>15:27<br>@ 5219.10</td><td>+2.13%</td><td class="loss">-2.13%</td><td>+0.20% / -3.32%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">APTUS</td><td><span class="direction short">SHORT</span></td><td>2026-11-23</td><td>2026-11-25 09:15<br>@ 192.49</td><td>15:27<br>@ 188.23</td><td>-2.21%</td><td class="win">+2.21%</td><td>+2.96% / -0.63%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">TEJASNET</td><td><span class="direction short">SHORT</span></td><td>2026-11-20</td><td>2026-11-23 09:15<br>@ 401.30</td><td>15:27<br>@ 399.15</td><td>-0.54%</td><td class="win">+0.54%</td><td>+0.87% / -3.15%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">MARKSANS</td><td><span class="direction short">SHORT</span></td><td>2026-11-19</td><td>2026-11-20 09:15<br>@ 296.55</td><td>15:27<br>@ 291.00</td><td>-1.87%</td><td class="win">+1.87%</td><td>+2.75% / -0.22%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">ROTO</td><td><span class="direction short">SHORT</span></td><td>2026-11-18</td><td>2026-11-19 09:15<br>@ 73.61</td><td>15:27<br>@ 71.63</td><td>-2.69%</td><td class="win">+2.69%</td><td>+3.00% / -0.18%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">MSTCLTD</td><td><span class="direction long">LONG</span></td><td>2026-11-18</td><td>2026-11-19 09:15<br>@ 698.00</td><td>15:27<br>@ 676.00</td><td>-3.15%</td><td class="loss">-3.15%</td><td>+0.73% / -3.30%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">HNDFDS</td><td><span class="direction long">LONG</span></td><td>2026-11-18</td><td>2026-11-19 09:15<br>@ 535.00</td><td>15:27<br>@ 550.95</td><td>+2.98%</td><td class="win">+2.98%</td><td>+3.10% / -0.25%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">INDOMIM</td><td><span class="direction short">SHORT</span></td><td>2026-11-17</td><td>2026-11-18 09:15<br>@ 1210.20</td><td>15:27<br>@ 1195.60</td><td>-1.21%</td><td class="win">+1.21%</td><td>+1.83% / -0.69%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">FINCABLES</td><td><span class="direction short">SHORT</span></td><td>2026-11-17</td><td>2026-11-18 09:15<br>@ 1225.00</td><td>15:27<br>@ 1181.10</td><td>-3.58%</td><td class="win">+3.58%</td><td>+3.67% / -0.41%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">REDINGTON</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 342.10</td><td>15:27<br>@ 342.60</td><td>+0.15%</td><td class="loss">-0.15%</td><td>+1.11% / -1.62%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">PTC</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 136.74</td><td>15:27<br>@ 135.75</td><td>-0.72%</td><td class="win">+0.72%</td><td>+0.80% / -0.15%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">BLSPOLY</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 269.71</td><td>15:27<br>@ 271.90</td><td>+0.81%</td><td class="loss">-0.81%</td><td>+0.59% / -6.84%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">BLS</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 225.15</td><td>15:27<br>@ 227.97</td><td>+1.25%</td><td class="loss">-1.25%</td><td>+0.94% / -1.40%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">AURIONPRO</td><td><span class="direction short">SHORT</span></td><td>2026-11-16</td><td>2026-11-17 09:15<br>@ 562.10</td><td>15:27<br>@ 562.50</td><td>+0.07%</td><td class="loss">-0.07%</td><td>+0.83% / -1.93%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">CCAVENUE</td><td><span class="direction short">SHORT</span></td><td>2026-11-13</td><td>2026-11-16 09:15<br>@ 125.24</td><td>15:27<br>@ 120.57</td><td>-3.73%</td><td class="win">+3.73%</td><td>+4.18% / +0.00%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">UNIVCABLES</td><td><span class="direction long">LONG</span></td><td>2026-11-12</td><td>2026-11-13 09:15<br>@ 1203.80</td><td>15:27<br>@ 1199.20</td><td>-0.38%</td><td class="loss">-0.38%</td><td>+2.10% / -1.97%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">PCBL</td><td><span class="direction long">LONG</span></td><td>2026-11-12</td><td>2026-11-13 09:15<br>@ 283.05</td><td>15:27<br>@ 283.15</td><td>+0.04%</td><td class="win">+0.04%</td><td>+1.80% / -0.95%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">FEDFINA</td><td><span class="direction long">LONG</span></td><td>2026-11-11</td><td>2026-11-12 09:15<br>@ 158.86</td><td>15:27<br>@ 164.18</td><td>+3.35%</td><td class="win">+3.35%</td><td>+3.74% / -0.02%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">THOMASCOOK</td><td><span class="direction long">LONG</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 102.85</td><td>15:27<br>@ 103.91</td><td>+1.03%</td><td class="win">+1.03%</td><td>+2.94% / -0.54%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">TARC</td><td><span class="direction short">SHORT</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 128.28</td><td>15:27<br>@ 135.31</td><td>+5.48%</td><td class="loss">-5.48%</td><td>+0.00% / -8.67%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">ARCIL</td><td><span class="direction short">SHORT</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 126.55</td><td>15:27<br>@ 125.60</td><td>-0.75%</td><td class="win">+0.75%</td><td>+1.21% / -3.20%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">ACE</td><td><span class="direction long">LONG</span></td><td>2026-11-09</td><td>2026-11-11 09:15<br>@ 1178.00</td><td>15:27<br>@ 1165.00</td><td>-1.10%</td><td class="loss">-1.10%</td><td>+0.59% / -1.27%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">WESTLIFE</td><td><span class="direction short">SHORT</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 643.30</td><td>15:27<br>@ 657.50</td><td>+2.21%</td><td class="loss">-2.21%</td><td>+0.40% / -3.48%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">SPLPETRO</td><td><span class="direction short">SHORT</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 696.00</td><td>15:27<br>@ 692.20</td><td>-0.55%</td><td class="win">+0.55%</td><td>+1.95% / +0.00%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">PRIVISCL</td><td><span class="direction short">SHORT</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 3260.10</td><td>15:27<br>@ 3362.10</td><td>+3.13%</td><td class="loss">-3.13%</td><td>+1.23% / -3.86%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">ASHAPURMIN</td><td><span class="direction short">SHORT</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 409.10</td><td>15:27<br>@ 416.65</td><td>+1.85%</td><td class="loss">-1.85%</td><td>+0.70% / -4.03%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">AGIIL</td><td><span class="direction long">LONG</span></td><td>2026-11-05</td><td>2026-11-06 09:15<br>@ 277.05</td><td>15:27<br>@ 300.38</td><td>+8.42%</td><td class="win">+8.42%</td><td>+11.46% / -3.13%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">KALAMANDIR</td><td><span class="direction short">SHORT</span></td><td>2026-11-04</td><td>2026-11-05 09:15<br>@ 77.50</td><td>15:27<br>@ 82.30</td><td>+6.19%</td><td class="loss">-6.19%</td><td>+4.43% / -8.30%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">EPL</td><td><span class="direction short">SHORT</span></td><td>2026-11-04</td><td>2026-11-05 09:15<br>@ 233.88</td><td>15:27<br>@ 228.91</td><td>-2.13%</td><td class="win">+2.13%</td><td>+2.45% / -3.04%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">MVELECTRO</td><td><span class="direction long">LONG</span></td><td>2026-11-03</td><td>2026-11-04 09:15<br>@ 733.05</td><td>15:27<br>@ 780.00</td><td>+6.40%</td><td class="win">+6.40%</td><td>+7.04% / -0.88%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">AEGISLOG</td><td><span class="direction short">SHORT</span></td><td>2026-11-03</td><td>2026-11-04 09:15<br>@ 1142.90</td><td>15:27<br>@ 1253.20</td><td>+9.65%</td><td class="loss">-9.65%</td><td>+2.99% / -9.81%</td><td class="loss">LOSS</td><td><small></small></td></tr><tr><td class="symbol">TI</td><td><span class="direction short">SHORT</span></td><td>2026-11-02</td><td>2026-11-03 09:15<br>@ 484.30</td><td>15:27<br>@ 463.95</td><td>-4.20%</td><td class="win">+4.20%</td><td>+4.40% / -0.53%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">PAUSHAKLTD</td><td><span class="direction long">LONG</span></td><td>2026-11-02</td><td>2026-11-03 09:16<br>@ 610.95</td><td>15:27<br>@ 613.05</td><td>+0.34%</td><td class="win">+0.34%</td><td>+1.31% / -1.30%</td><td class="win">WIN</td><td><small></small></td></tr><tr><td class="symbol">AEROPLANE</td><td><span class="direction short">SHORT</span></td><td>2026-11-02</td><td>2026-11-03 09:15<br>@ 214.07</td><td>15:27<br>@ 217.36</td><td>+1.54%</td><td class="loss">-1.54%</td><td>+0.01% / -4.94%</td><td class="loss">LOSS</td><td><small></small></td></tr></tbody></table></div></div>
 
 <div class="table-wrap">
 <table>
@@ -237,7 +237,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (17.81&rarr;17.85) vol 998<br>15:27 Down (17.85&rarr;17.81) vol 2,969<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Down (17.85&rarr;17.80) vol 2,910<br>15:29 Up (17.80&rarr;17.81) vol 33<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Up / 1m 15:28 Down</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (18.00&rarr;17.94) vol 43,044<br>3m 09:15 Flat (18.00&rarr;18.00) vol 5,334<br>1m 09:15 Flat (18.00&rarr;18.00) vol 323</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (18.00&rarr;17.94) vol 43,044<br>3m 09:15 Flat (18.00&rarr;18.00) vol 5,333<br>1m 09:15 Flat (18.00&rarr;18.00) vol 323</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -2187,7 +2187,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (9071.00&rarr;9071.00) vol 218,147<br>15:27 Up (9071.00&rarr;9094.00) vol 559,035<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (9071.00&rarr;9071.00) vol 3,002<br>15:29 Up (9071.00&rarr;9094.00) vol 546,289<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (9208.00&rarr;9112.00) vol 43,000<br>3m 09:15 Down (9208.00&rarr;9139.00) vol 17,239<br>1m 09:15 Down (9208.00&rarr;9160.00) vol 7,903</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (9208.00&rarr;9112.00) vol 43,018<br>3m 09:15 Down (9208.00&rarr;9139.00) vol 17,257<br>1m 09:15 Down (9208.00&rarr;9160.00) vol 7,921</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -3431,10 +3431,10 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">AZADIND</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Flat (14.96&rarr;14.96) vol 429<br>15:15 Up (14.75&rarr;15.07) vol 11,762<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Up (14.89&rarr;14.96) vol 429<br>15:15 Up (14.75&rarr;15.07) vol 11,762<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (14.94&rarr;15.03) vol 9,336<br>15:27 Down (15.10&rarr;15.07) vol 2,421<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (15.03&rarr;15.07) vol 921<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 15:00 Flat / 3m 15:24 Up / 1m 15:28 Up</small></td>
+<td><span class="badge pass">PASS</span><br><small>15m 15:00 Up / 3m 15:24 Up / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (14.99&rarr;14.90) vol 2,924<br>3m 09:15 Down (14.99&rarr;14.90) vol 336<br>1m 09:15 Down (14.99&rarr;14.62) vol 233</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)<br><small>missing: 1m 15:29</small></td>
@@ -3955,7 +3955,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (1300.00&rarr;1303.70) vol 1,953<br>15:27 Down (1304.00&rarr;1302.00) vol 1,794<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Down (1304.00&rarr;1301.00) vol 247<br>15:29 Up (1300.50&rarr;1302.00) vol 611<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Down</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1320.00&rarr;1328.20) vol 11,232<br>3m 09:15 Down (1320.00&rarr;1316.50) vol 2,483<br>1m 09:15 Up (1320.00&rarr;1327.70) vol 1,224</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1320.00&rarr;1327.00) vol 11,235<br>3m 09:15 Down (1320.00&rarr;1316.50) vol 2,483<br>1m 09:15 Up (1320.00&rarr;1327.70) vol 1,224</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -4302,7 +4302,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">BHANDARI</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Down (2.76&rarr;2.74) vol 41,464<br>15:15 Flat (2.74&rarr;2.74) vol 25,507<br>volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Down (2.76&rarr;2.74) vol 41,457<br>15:15 Flat (2.74&rarr;2.74) vol 25,514<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 missing<br>15:27 Flat (2.74&rarr;2.74) vol 20,003<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (2.74&rarr;2.74) vol 20,003<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
@@ -4902,7 +4902,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (248.74&rarr;248.30) vol 2,142<br>15:15 Down (248.30&rarr;246.70) vol 1,677<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (248.07&rarr;249.00) vol 214<br>15:27 Down (249.95&rarr;246.70) vol 358<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge pass">PASS</span><br><small>15:28 Down (247.21&rarr;246.80) vol 238<br>15:29 Down (248.75&rarr;246.70) vol 13<br>trend PASS / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Down (247.21&rarr;247.01) vol 38<br>15:29 Down (248.75&rarr;246.70) vol 213<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Down</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (246.10&rarr;246.50) vol 810<br>3m 09:15 Up (246.10&rarr;248.44) vol 736<br>1m 09:15 missing</small></td>
 <td class="fail">FAIL</td>
@@ -5122,7 +5122,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Up (3998.40&rarr;4001.00) vol 228,755<br>15:15 Flat (4001.00&rarr;4001.00) vol 126,683<br>volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Flat (4001.00&rarr;4001.00) vol 1,011<br>15:27 Flat (4001.00&rarr;4001.00) vol 554<br>trend FAIL / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Flat (4001.00&rarr;4001.00) vol 1,064<br>15:27 Flat (4001.00&rarr;4001.00) vol 554<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (4001.00&rarr;4001.00) vol 464<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (3988.90&rarr;4028.40) vol 593,879<br>3m 09:15 Up (3988.90&rarr;4022.20) vol 175,473<br>1m 09:15 Up (3988.90&rarr;3999.00) vol 72,860</small></td>
@@ -5905,7 +5905,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (772.20&rarr;772.65) vol 2,583<br>15:27 Down (771.15&rarr;771.00) vol 58,993<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (770.20&rarr;773.10) vol 672<br>15:29 Down (773.10&rarr;771.00) vol 6,974<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Up</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (775.00&rarr;779.85) vol 111,234<br>3m 09:15 Up (775.00&rarr;778.60) vol 75,849<br>1m 09:15 Up (775.00&rarr;778.20) vol 1,783</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (775.00&rarr;779.85) vol 111,234<br>3m 09:15 Up (775.00&rarr;778.60) vol 75,849<br>1m 09:15 Up (775.00&rarr;776.75) vol 1,436</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -6048,7 +6048,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (263.95&rarr;263.90) vol 934<br>15:27 Flat (263.90&rarr;263.90) vol 275<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (263.90&rarr;263.90) vol 81<br>15:29 Flat (263.90&rarr;263.90) vol 75<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (265.00&rarr;265.80) vol 9,855<br>3m 09:15 Up (265.00&rarr;266.00) vol 5,072<br>1m 09:15 Down (265.00&rarr;263.60) vol 3,314</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (265.00&rarr;265.80) vol 9,855<br>3m 09:15 Up (265.00&rarr;265.15) vol 4,767<br>1m 09:15 Down (265.00&rarr;263.60) vol 3,314</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -6213,7 +6213,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">COLPAL</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Down (1804.00&rarr;1798.20) vol 198,219<br>15:15 Flat (1798.20&rarr;1798.20) vol 273,824<br>volume FAIL</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Down (1804.00&rarr;1798.20) vol 198,219<br>15:15 Flat (1798.20&rarr;1798.20) vol 144,468<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (1798.20&rarr;1798.20) vol 77,304<br>15:27 Flat (1798.20&rarr;1798.20) vol 12,019<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (1798.20&rarr;1798.20) vol 3<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
@@ -6969,7 +6969,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Up (57.50&rarr;57.78) vol 2,083<br>15:15 Up (57.11&rarr;57.15) vol 1,721<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (57.40&rarr;57.77) vol 28<br>15:27 Down (57.77&rarr;57.15) vol 1,513<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Down (57.18&rarr;57.15) vol 16<br>15:29 Down (57.76&rarr;57.15) vol 224<br>trend PASS / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Down (57.18&rarr;57.15) vol 10<br>15:29 Down (57.76&rarr;57.15) vol 224<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Up / 1m 15:28 Down</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (58.01&rarr;58.42) vol 598<br>3m 09:15 missing<br>1m 09:15 missing</small></td>
 <td class="fail">FAIL</td>
@@ -7335,7 +7335,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (1676.00&rarr;1675.60) vol 6,150<br>15:27 Down (1675.20&rarr;1675.00) vol 6,394<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (1674.40&rarr;1679.50) vol 3,734<br>15:29 Down (1679.00&rarr;1675.00) vol 1,537<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Up</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1617.00&rarr;1650.10) vol 32,505<br>3m 09:15 Up (1617.00&rarr;1654.00) vol 12,297<br>1m 09:15 Up (1617.00&rarr;1638.70) vol 2,957</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1617.00&rarr;1650.10) vol 32,505<br>3m 09:15 Up (1617.00&rarr;1653.80) vol 12,479<br>1m 09:15 Up (1617.00&rarr;1638.70) vol 2,957</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -7423,9 +7423,9 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Down (432.05&rarr;430.15) vol 2,179<br>15:15 Down (430.15&rarr;428.50) vol 2,650<br>volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Flat (429.00&rarr;429.00) vol 502<br>15:27 Down (429.05&rarr;428.50) vol 506<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Down (429.05&rarr;429.00) vol 502<br>15:27 Down (429.05&rarr;428.50) vol 506<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (430.25&rarr;430.25) vol 49<br>15:29 Down (428.65&rarr;428.50) vol 134<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Flat</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (436.45&rarr;430.80) vol 1,629<br>3m 09:15 Down (436.45&rarr;431.05) vol 815<br>1m 09:15 Down (436.45&rarr;431.75) vol 191</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
@@ -7463,7 +7463,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (58.01&rarr;57.65) vol 43,311<br>15:15 Flat (57.65&rarr;57.65) vol 37,265<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (57.68&rarr;57.55) vol 10,077<br>15:27 Up (57.55&rarr;57.65) vol 3,603<br>trend FAIL / volume PASS</small></td>
-<td><span class="badge pass">PASS</span><br><small>15:28 Up (57.32&rarr;57.64) vol 1,858<br>15:29 Up (57.64&rarr;57.65) vol 495<br>trend PASS / volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:28 Up (57.32&rarr;57.64) vol 1,848<br>15:29 Up (57.64&rarr;57.65) vol 495<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (59.20&rarr;58.93) vol 55,598<br>3m 09:15 Up (59.20&rarr;59.32) vol 6,093<br>1m 09:15 Up (59.20&rarr;59.21) vol 1,516</small></td>
 <td class="fail">FAIL</td>
@@ -7565,7 +7565,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">DLINKINDIA</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Down (401.20&rarr;400.75) vol 2,996<br>15:15 Flat (400.05&rarr;400.05) vol 6,316<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Down (400.80&rarr;400.75) vol 2,996<br>15:15 Flat (400.05&rarr;400.05) vol 6,316<br>volume FAIL</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:24 Down (400.65&rarr;400.05) vol 2,565<br>15:27 Down (400.10&rarr;400.05) vol 2,418<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (400.05&rarr;402.00) vol 819<br>15:29 Flat (400.05&rarr;400.05) vol 1,449<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Up</small></td>
@@ -7578,7 +7578,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">DMART</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Down (3607.60&rarr;3601.00) vol 114,723<br>15:15 Flat (3603.00&rarr;3603.00) vol 25,731<br>volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Down (3607.60&rarr;3601.00) vol 114,723<br>15:15 Flat (3603.00&rarr;3603.00) vol 25,732<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (3603.00&rarr;3603.00) vol 140<br>15:27 Flat (3603.00&rarr;3603.00) vol 25<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (3603.00&rarr;3603.00) vol 14<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
@@ -9192,7 +9192,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Down (26.10&rarr;26.07) vol 353,653<br>15:15 Down (26.02&rarr;25.45) vol 538,614<br>volume FAIL</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:24 Down (26.25&rarr;25.89) vol 173,480<br>15:27 Down (25.80&rarr;25.45) vol 158,831<br>trend PASS / volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Down (25.92&rarr;25.55) vol 59,452<br>15:29 Down (25.79&rarr;25.45) vol 76,567<br>trend PASS / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Down (25.92&rarr;25.55) vol 59,427<br>15:29 Down (25.79&rarr;25.45) vol 76,567<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge pass">PASS</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Down</small></td>
 <td><span class="badge pass">PASS</span><br><small>15m 09:15 Down (26.27&rarr;25.58) vol 426,255<br>3m 09:15 Down (26.27&rarr;25.86) vol 158,456<br>1m 09:15 Down (26.27&rarr;26.14) vol 71,709</small></td>
 <td class="fail">FAIL</td>
@@ -9204,7 +9204,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (395.70&rarr;393.75) vol 155,481<br>15:15 Up (393.65&rarr;396.00) vol 145,251<br>volume PASS</small></td>
-<td><span class="badge pass">PASS</span><br><small>15:24 Up (394.70&rarr;395.00) vol 61,351<br>15:27 Up (395.05&rarr;396.00) vol 14,693<br>trend PASS / volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:24 Up (394.65&rarr;395.00) vol 61,351<br>15:27 Up (395.05&rarr;396.00) vol 14,693<br>trend PASS / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:28 Up (395.00&rarr;395.10) vol 4,568<br>15:29 Up (395.10&rarr;396.00) vol 3,069<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (403.10&rarr;402.35) vol 43,001<br>3m 09:15 Down (403.10&rarr;400.85) vol 31,190<br>1m 09:15 Down (403.10&rarr;400.15) vol 6,527</small></td>
@@ -9229,7 +9229,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">FLUOROCHEM</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Down (4929.20&rarr;4907.00) vol 15,109<br>15:15 Up (4907.00&rarr;4914.10) vol 5,923<br>volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Down (4929.20&rarr;4907.00) vol 15,098<br>15:15 Up (4907.00&rarr;4914.10) vol 5,923<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (4912.90&rarr;4908.00) vol 1,150<br>15:27 Up (4909.90&rarr;4914.10) vol 880<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Down (4914.10&rarr;4901.00) vol 169<br>15:29 Up (4901.00&rarr;4914.10) vol 113<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Down</small></td>
@@ -9320,7 +9320,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">FOSECOIND</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Down (5977.50&rarr;5970.00) vol 647<br>15:15 Down (5970.00&rarr;5956.00) vol 811<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Down (5977.50&rarr;5970.00) vol 631<br>15:15 Down (5970.00&rarr;5956.00) vol 811<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (5975.00&rarr;5975.50) vol 285<br>15:27 Down (5971.00&rarr;5956.00) vol 245<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (5970.00&rarr;5977.00) vol 47<br>15:29 Down (5977.00&rarr;5956.00) vol 102<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Up</small></td>
@@ -9502,7 +9502,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">GANDHAR</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Up (243.09&rarr;243.15) vol 29,380<br>15:15 Down (243.19&rarr;241.75) vol 107,937<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Up (243.09&rarr;243.19) vol 29,411<br>15:15 Down (243.19&rarr;241.75) vol 107,906<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (242.25&rarr;241.41) vol 44,909<br>15:27 Up (241.38&rarr;241.75) vol 7,626<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:28 Up (241.33&rarr;241.99) vol 4,162<br>15:29 Up (241.62&rarr;241.75) vol 1,002<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Up</small></td>
@@ -9775,7 +9775,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">GENESYS</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Up (164.50&rarr;164.64) vol 33,064<br>15:15 Down (164.64&rarr;164.10) vol 16,885<br>volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Up (164.46&rarr;164.64) vol 33,064<br>15:15 Down (164.64&rarr;164.10) vol 16,885<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (164.28&rarr;164.23) vol 2,835<br>15:27 Down (164.23&rarr;164.10) vol 4,843<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (164.10&rarr;164.46) vol 1,765<br>15:29 Down (164.12&rarr;164.10) vol 1,010<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Up</small></td>
@@ -10373,7 +10373,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">GODREJCP</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Down (921.40&rarr;920.50) vol 175,815<br>15:15 Flat (920.20&rarr;920.20) vol 313,048<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Down (921.40&rarr;920.50) vol 175,815<br>15:15 Flat (920.20&rarr;920.20) vol 415,799<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (920.20&rarr;920.20) vol 171,948<br>15:27 Flat (920.20&rarr;920.20) vol 11<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (920.20&rarr;920.20) vol 11<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
@@ -10464,7 +10464,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">GOLDTECH</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Flat (39.40&rarr;39.40) vol 675<br>15:15 Up (39.40&rarr;39.80) vol 2,111<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Flat (39.40&rarr;39.40) vol 175<br>15:15 Up (39.40&rarr;39.80) vol 2,111<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (39.32&rarr;39.32) vol 1,800<br>15:27 Up (39.32&rarr;39.80) vol 111<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 missing<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Flat / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
@@ -10780,7 +10780,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge pass">PASS</span><br><small>15:24 Down (224.98&rarr;223.87) vol 9,433,815<br>15:27 Down (223.74&rarr;220.85) vol 6,385,021<br>trend PASS / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:28 Down (224.41&rarr;223.71) vol 985,106<br>15:29 Down (223.71&rarr;220.85) vol 895,779<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Down</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (224.85&rarr;224.13) vol 3,001,012<br>3m 09:15 Up (224.85&rarr;225.92) vol 1,323,795<br>1m 09:15 Up (224.85&rarr;224.90) vol 490,835</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (224.85&rarr;224.13) vol 3,001,012<br>3m 09:15 Up (224.85&rarr;225.92) vol 1,323,795<br>1m 09:15 Up (224.85&rarr;224.87) vol 492,784</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -14248,7 +14248,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Down (269.75&rarr;268.00) vol 349,312<br>15:15 Down (267.90&rarr;266.10) vol 713,187<br>volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Up (268.25&rarr;269.00) vol 212,061<br>15:27 Down (269.00&rarr;266.10) vol 30,202<br>trend FAIL / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Up (268.25&rarr;269.00) vol 221,171<br>15:27 Down (269.00&rarr;266.10) vol 30,202<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:28 Down (270.25&rarr;269.60) vol 2,041<br>15:29 Down (269.60&rarr;266.10) vol 1,400<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Down</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (273.35&rarr;275.10) vol 4,911<br>3m 09:15 Up (273.35&rarr;273.55) vol 1,017<br>1m 09:15 Up (273.35&rarr;274.00) vol 465</small></td>
@@ -15993,7 +15993,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (2505.50&rarr;2505.50) vol 229,130<br>15:27 Flat (2505.50&rarr;2505.50) vol 119,949<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (2505.50&rarr;2505.50) vol 81,973<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (2529.40&rarr;2481.90) vol 308,409<br>3m 09:15 Down (2529.40&rarr;2524.50) vol 59,869<br>1m 09:15 Down (2529.40&rarr;2514.80) vol 24,019</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (2529.40&rarr;2481.90) vol 308,341<br>3m 09:15 Down (2529.40&rarr;2524.50) vol 59,801<br>1m 09:15 Down (2529.40&rarr;2514.80) vol 23,951</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)<br><small>missing: 1m 15:29</small></td>
 </tr>
@@ -16055,7 +16055,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Up (122.06&rarr;122.85) vol 42,901<br>15:15 Up (122.85&rarr;123.30) vol 54,919<br>volume FAIL</small></td>
-<td><span class="badge pass">PASS</span><br><small>15:24 Up (123.15&rarr;123.30) vol 22,468<br>15:27 Up (123.29&rarr;123.30) vol 9,818<br>trend PASS / volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:24 Up (123.15&rarr;123.30) vol 22,136<br>15:27 Up (123.29&rarr;123.30) vol 9,818<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (123.00&rarr;123.00) vol 2,404<br>15:29 Up (123.00&rarr;123.30) vol 3,902<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Up / 1m 15:28 Flat</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (132.50&rarr;131.58) vol 95,795<br>3m 09:15 Down (132.50&rarr;132.10) vol 19,175<br>1m 09:15 Up (132.50&rarr;132.58) vol 13,082</small></td>
@@ -16160,7 +16160,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Down (1590.60&rarr;1586.90) vol 3,383<br>15:15 Up (1586.90&rarr;1592.40) vol 3,623<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (1585.60&rarr;1580.80) vol 1,089<br>15:27 Up (1581.00&rarr;1592.40) vol 493<br>trend FAIL / volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Down (1581.10&rarr;1580.90) vol 304<br>15:29 Up (1584.60&rarr;1592.40) vol 179<br>trend FAIL / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Down (1581.10&rarr;1580.90) vol 295<br>15:29 Up (1584.60&rarr;1592.40) vol 179<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Down</small></td>
 <td><span class="badge pass">PASS</span><br><small>15m 09:15 Down (1640.00&rarr;1633.90) vol 1,572<br>3m 09:15 Down (1640.00&rarr;1617.30) vol 495<br>1m 09:15 Down (1640.00&rarr;1630.00) vol 194</small></td>
 <td class="fail">FAIL</td>
@@ -16498,7 +16498,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (414.20&rarr;407.25) vol 225,962<br>15:15 Down (407.00&rarr;406.70) vol 166,071<br>volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:24 Up (405.45&rarr;406.30) vol 37,241<br>15:27 Up (406.40&rarr;406.70) vol 26,135<br>trend PASS / volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Up (405.95&rarr;406.00) vol 5,745<br>15:29 Up (406.35&rarr;406.70) vol 8,157<br>trend PASS / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Up (405.90&rarr;406.00) vol 5,745<br>15:29 Up (406.35&rarr;406.70) vol 8,157<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (421.45&rarr;420.75) vol 12,575<br>3m 09:15 Down (421.45&rarr;421.35) vol 3,399<br>1m 09:15 Up (421.45&rarr;422.05) vol 1,103</small></td>
 <td class="fail">FAIL</td>
@@ -18251,7 +18251,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">MOTHERSON</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Up (167.48&rarr;167.86) vol 3,513,102<br>15:15 Flat (167.99&rarr;167.99) vol 4,569,105<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Up (167.48&rarr;167.86) vol 3,513,102<br>15:15 Flat (167.99&rarr;167.99) vol 4,573,171<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (167.99&rarr;167.99) vol 1,103,017<br>15:27 Flat (167.99&rarr;167.99) vol 2,422,483<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (167.99&rarr;167.99) vol 904,772<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
@@ -18281,7 +18281,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge pass">PASS</span><br><small>15:24 Down (12.89&rarr;12.87) vol 409,647<br>15:27 Down (12.87&rarr;12.81) vol 91,990<br>trend PASS / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:28 Down (12.89&rarr;12.88) vol 43,907<br>15:29 Down (12.88&rarr;12.81) vol 28,953<br>trend PASS / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Flat / 3m 15:24 Down / 1m 15:28 Down</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (13.04&rarr;13.05) vol 425,175<br>3m 09:15 Up (13.04&rarr;13.05) vol 203,508<br>1m 09:15 Flat (13.04&rarr;13.04) vol 90,185</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (13.04&rarr;13.05) vol 425,175<br>3m 09:15 Flat (13.04&rarr;13.04) vol 203,908<br>1m 09:15 Flat (13.04&rarr;13.04) vol 90,185</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -18320,7 +18320,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (305.90&rarr;304.95) vol 1,872<br>15:27 Up (304.95&rarr;307.70) vol 1,586<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (304.10&rarr;304.85) vol 352<br>15:29 Up (304.85&rarr;307.70) vol 1,134<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Up</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (311.95&rarr;310.20) vol 4,131<br>3m 09:15 Down (311.95&rarr;309.10) vol 1,630<br>1m 09:15 Down (311.95&rarr;309.80) vol 824</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (311.95&rarr;310.10) vol 4,332<br>3m 09:15 Down (311.95&rarr;309.10) vol 1,630<br>1m 09:15 Down (311.95&rarr;309.80) vol 824</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -19100,7 +19100,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (1322.70&rarr;1322.70) vol 2,136<br>15:27 Flat (1322.70&rarr;1322.70) vol 339<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (1322.70&rarr;1322.70) vol 135<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1321.50&rarr;1322.90) vol 81,258<br>3m 09:15 Flat (1321.50&rarr;1321.50) vol 18,521<br>1m 09:15 Up (1321.50&rarr;1323.00) vol 8,240</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1320.70&rarr;1322.90) vol 81,258<br>3m 09:15 Up (1320.70&rarr;1321.50) vol 18,521<br>1m 09:15 Up (1320.70&rarr;1323.00) vol 8,240</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)<br><small>missing: 1m 15:29</small></td>
 </tr>
@@ -19925,19 +19925,6 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 </tr>
 
 <tr>
-<td class="symbol">OLIL</td>
-<td>2026-11-30</td>
-<td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Up (431.15&rarr;431.30) vol 27,323<br>15:15 Up (431.30&rarr;431.95) vol 19,486<br>volume PASS</small></td>
-<td><span class="badge pass">PASS</span><br><small>15:24 Up (431.00&rarr;431.75) vol 10,268<br>15:27 Up (431.75&rarr;431.95) vol 8,167<br>trend PASS / volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Up (431.85&rarr;431.95) vol 2,824<br>15:29 Flat (431.95&rarr;431.95) vol 4,392<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge pass">PASS</span><br><small>15m 15:00 Up / 3m 15:24 Up / 1m 15:28 Up</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (436.00&rarr;434.00) vol 3,623<br>3m 09:15 Down (436.00&rarr;433.55) vol 1,518<br>1m 09:15 Down (436.00&rarr;434.00) vol 821</small></td>
-<td class="fail">FAIL</td>
-<td>OK (NSE)</td>
-</tr>
-
-<tr>
 <td class="symbol">OMAXAUTO</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
@@ -20088,7 +20075,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (755.70&rarr;755.85) vol 668<br>15:27 Down (755.85&rarr;755.00) vol 1,487<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (755.95&rarr;755.95) vol 184<br>15:29 Down (755.10&rarr;755.00) vol 1,165<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (760.20&rarr;762.55) vol 13,880<br>3m 09:15 Up (760.20&rarr;761.75) vol 4,494<br>1m 09:15 Down (760.20&rarr;752.05) vol 1,276</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (760.20&rarr;762.55) vol 13,880<br>3m 09:15 Up (760.20&rarr;761.75) vol 4,494<br>1m 09:15 Down (760.20&rarr;753.65) vol 984</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -22113,9 +22100,9 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Up (147.00&rarr;147.52) vol 136<br>15:15 Down (147.57&rarr;147.10) vol 1,635<br>volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Flat (148.46&rarr;148.46) vol 1<br>15:27 Down (148.46&rarr;147.10) vol 812<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Up (147.43&rarr;148.46) vol 1<br>15:27 Down (148.46&rarr;147.10) vol 812<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (147.10&rarr;148.40) vol 1<br>15:29 Down (148.40&rarr;147.10) vol 358<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Flat / 1m 15:28 Up</small></td>
+<td><span class="badge pass">PASS</span><br><small>15m 15:00 Up / 3m 15:24 Up / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (148.87&rarr;148.33) vol 34<br>3m 09:15 missing<br>1m 09:15 missing</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)<br><small>missing: 3m 09:15, 1m 09:15</small></td>
@@ -22528,7 +22515,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">RATNAMANI</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Down (2270.60&rarr;2247.60) vol 11,570<br>15:15 Down (2247.00&rarr;2235.00) vol 13,477<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Down (2270.60&rarr;2247.00) vol 11,572<br>15:15 Down (2247.00&rarr;2235.00) vol 13,475<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (2240.10&rarr;2242.50) vol 3,480<br>15:27 Down (2242.40&rarr;2235.00) vol 2,267<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Down (2239.20&rarr;2235.00) vol 563<br>15:29 Flat (2235.00&rarr;2235.00) vol 401<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Down</small></td>
@@ -24365,7 +24352,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (35.20&rarr;35.20) vol 351<br>15:27 Flat (35.20&rarr;35.20) vol 1,877<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (35.20&rarr;35.20) vol 557<br>15:29 Flat (35.20&rarr;35.20) vol 1,012<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Flat / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (35.67&rarr;35.62) vol 12,279<br>3m 09:15 Down (35.67&rarr;35.29) vol 6,065<br>1m 09:15 Up (35.67&rarr;35.69) vol 365</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (35.67&rarr;35.62) vol 12,279<br>3m 09:15 Up (35.67&rarr;35.87) vol 6,165<br>1m 09:15 Up (35.67&rarr;35.69) vol 365</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -24999,7 +24986,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (154.00&rarr;152.93) vol 26,972<br>15:15 Up (153.24&rarr;154.40) vol 8,538<br>volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Up (152.88&rarr;154.38) vol 1,944<br>15:27 Flat (154.40&rarr;154.40) vol 3,351<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Up (152.88&rarr;154.38) vol 1,955<br>15:27 Flat (154.40&rarr;154.40) vol 3,340<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (154.40&rarr;154.40) vol 395<br>15:29 Flat (154.40&rarr;154.40) vol 402<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Flat</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 missing<br>3m 09:15 missing<br>1m 09:15 missing</small></td>
@@ -26222,7 +26209,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (696.15&rarr;690.40) vol 19,383<br>15:15 Down (692.35&rarr;690.00) vol 18,100<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (690.60&rarr;690.75) vol 4,175<br>15:27 Flat (690.00&rarr;690.00) vol 2,913<br>trend FAIL / volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Flat (690.00&rarr;690.00) vol 283<br>15:29 Flat (690.00&rarr;690.00) vol 191<br>trend FAIL / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Flat (690.00&rarr;690.00) vol 293<br>15:29 Flat (690.00&rarr;690.00) vol 181<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Flat</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (700.65&rarr;704.40) vol 2,167<br>3m 09:15 Up (700.65&rarr;706.40) vol 1,247<br>1m 09:15 Down (700.65&rarr;700.00) vol 1,102</small></td>
 <td class="fail">FAIL</td>
@@ -26584,9 +26571,9 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">STOVEKRAFT</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Up (739.95&rarr;741.15) vol 8,229<br>15:15 Down (741.90&rarr;735.00) vol 5,382<br>volume PASS</small></td>
-<td><span class="badge pass">PASS</span><br><small>15:24 Down (742.00&rarr;736.00) vol 2,010<br>15:27 Down (735.50&rarr;735.00) vol 1,168<br>trend PASS / volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Flat (737.00&rarr;737.00) vol 212<br>15:29 Down (737.00&rarr;735.00) vol 786<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Up (739.95&rarr;741.15) vol 8,229<br>15:15 Down (741.90&rarr;735.00) vol 5,444<br>volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:24 Down (742.00&rarr;736.00) vol 2,010<br>15:27 Down (735.50&rarr;735.00) vol 1,230<br>trend PASS / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Flat (737.00&rarr;737.00) vol 212<br>15:29 Down (737.00&rarr;735.00) vol 848<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Flat</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (745.05&rarr;738.95) vol 1,227<br>3m 09:15 Down (745.05&rarr;744.05) vol 295<br>1m 09:15 Up (745.05&rarr;746.30) vol 201</small></td>
 <td class="fail">FAIL</td>
@@ -26690,8 +26677,8 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (378.00&rarr;377.65) vol 1,517<br>15:15 Up (379.00&rarr;379.95) vol 657<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (379.00&rarr;378.55) vol 14<br>15:27 Up (378.55&rarr;379.95) vol 423<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Flat (379.10&rarr;379.10) vol 33<br>15:29 Up (379.90&rarr;379.95) vol 349<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Flat</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Up (379.10&rarr;379.90) vol 34<br>15:29 Up (379.90&rarr;379.95) vol 348<br>trend PASS / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (369.50&rarr;381.00) vol 6,230<br>3m 09:15 Up (369.50&rarr;386.80) vol 2,733<br>1m 09:15 Up (369.50&rarr;379.30) vol 767</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
@@ -26935,13 +26922,13 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">SUNRAKSHAK</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Flat (348.70&rarr;348.70) vol 212<br>15:15 Flat (348.70&rarr;348.70) vol 21<br>volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 missing<br>15:27 Up (348.50&rarr;348.70) vol 20<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Up (348.50&rarr;348.70) vol 20<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Flat (348.70&rarr;348.70) vol 212<br>15:15 Flat (348.70&rarr;348.70) vol 31<br>volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 missing<br>15:27 Up (348.50&rarr;348.70) vol 30<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Up (348.50&rarr;348.70) vol 20<br>15:29 Flat (348.70&rarr;348.70) vol 10<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Flat / 3m 15:24 Flat / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (340.50&rarr;342.55) vol 14<br>3m 09:15 missing<br>1m 09:15 missing</small></td>
 <td class="fail">FAIL</td>
-<td>OK (NSE)<br><small>missing: 3m 09:15, 1m 09:15, 3m 15:24, 1m 15:29</small></td>
+<td>OK (NSE)<br><small>missing: 3m 09:15, 1m 09:15, 3m 15:24</small></td>
 </tr>
 
 <tr>
@@ -27745,7 +27732,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (3922.00&rarr;3922.00) vol 627<br>15:27 Flat (3922.00&rarr;3922.00) vol 177<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (3922.00&rarr;3922.00) vol 7<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (3863.90&rarr;3882.40) vol 39,204<br>3m 09:15 Down (3863.90&rarr;3857.70) vol 14,269<br>1m 09:15 Down (3863.90&rarr;3818.50) vol 7,383</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (3863.90&rarr;3882.40) vol 39,093<br>3m 09:15 Down (3863.90&rarr;3857.70) vol 14,158<br>1m 09:15 Down (3863.90&rarr;3818.50) vol 7,272</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)<br><small>missing: 1m 15:29</small></td>
 </tr>
@@ -27845,7 +27832,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">TCI</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Up (722.50&rarr;726.55) vol 222,856<br>15:15 Up (726.55&rarr;727.10) vol 147,214<br>volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Up (722.50&rarr;726.55) vol 222,844<br>15:15 Up (726.55&rarr;727.10) vol 147,214<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (727.60&rarr;725.40) vol 27,934<br>15:27 Up (725.40&rarr;727.10) vol 29,563<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (727.55&rarr;728.55) vol 4,559<br>15:29 Down (727.60&rarr;727.10) vol 2,318<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Up</small></td>
@@ -28509,7 +28496,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge pass">PASS</span><br><small>15:00 Down (759.40&rarr;748.85) vol 136,590<br>15:15 Down (749.45&rarr;748.50) vol 117,369<br>volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Down (748.65&rarr;746.80) vol 41,833<br>15:27 Up (747.15&rarr;748.50) vol 16,391<br>trend FAIL / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Down (748.65&rarr;746.80) vol 41,679<br>15:27 Up (747.15&rarr;748.50) vol 16,391<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (747.85&rarr;748.00) vol 2,513<br>15:29 Up (747.05&rarr;748.50) vol 3,232<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Up</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (759.90&rarr;760.50) vol 161,161<br>3m 09:15 Down (759.90&rarr;757.40) vol 69,883<br>1m 09:15 Up (759.90&rarr;763.95) vol 16,752</small></td>
@@ -28625,7 +28612,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">TONBO</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge fail">FAIL</span><br><small>15:00 Down (1411.10&rarr;1411.00) vol 45,361<br>15:15 Up (1411.10&rarr;1416.50) vol 92,907<br>volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:00 Down (1411.90&rarr;1411.00) vol 45,361<br>15:15 Up (1411.10&rarr;1416.50) vol 92,907<br>volume FAIL</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:24 Down (1421.00&rarr;1418.80) vol 34,250<br>15:27 Down (1418.70&rarr;1416.50) vol 11,323<br>trend PASS / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15:28 Down (1420.20&rarr;1417.80) vol 4,753<br>15:29 Down (1417.50&rarr;1416.50) vol 4,161<br>trend PASS / volume PASS</small></td>
 <td><span class="badge pass">PASS</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Down</small></td>
@@ -28915,7 +28902,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (515.75&rarr;515.50) vol 6,778<br>15:27 Up (515.75&rarr;524.00) vol 6,617<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (515.45&rarr;519.90) vol 1,070<br>15:29 Up (519.90&rarr;524.00) vol 1,111<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Up</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (515.80&rarr;527.10) vol 98,610<br>3m 09:15 Up (515.80&rarr;524.65) vol 10,035<br>1m 09:15 Up (515.80&rarr;518.80) vol 6,297</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (515.80&rarr;527.10) vol 98,610<br>3m 09:15 Up (515.80&rarr;525.85) vol 11,730<br>1m 09:15 Up (515.80&rarr;518.80) vol 6,297</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -29071,7 +29058,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (125.04&rarr;124.81) vol 16,739<br>15:27 Down (124.82&rarr;124.50) vol 16,934<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Down (124.99&rarr;124.85) vol 5,871<br>15:29 Down (124.85&rarr;124.50) vol 6,182<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge pass">PASS</span><br><small>15m 15:00 Down / 3m 15:24 Down / 1m 15:28 Down</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (127.05&rarr;126.48) vol 33,206<br>3m 09:15 Flat (127.05&rarr;127.05) vol 6,109<br>1m 09:15 Up (127.05&rarr;127.06) vol 446</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (126.70&rarr;126.48) vol 33,206<br>3m 09:15 Up (126.70&rarr;127.05) vol 6,109<br>1m 09:15 Up (126.70&rarr;127.06) vol 446</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -29197,9 +29184,9 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">UJJIVANSFB</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Down (56.68&rarr;56.36) vol 2,048,210<br>15:15 Flat (56.37&rarr;56.37) vol 134,634<br>volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Flat (56.37&rarr;56.37) vol 11,834<br>15:27 Flat (56.37&rarr;56.37) vol 32,648<br>trend FAIL / volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Flat (56.37&rarr;56.37) vol 7,589<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Down (56.68&rarr;56.36) vol 2,048,210<br>15:15 Flat (56.37&rarr;56.37) vol 135,558<br>volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Flat (56.37&rarr;56.37) vol 11,834<br>15:27 Flat (56.37&rarr;56.37) vol 33,572<br>trend FAIL / volume FAIL</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Flat (56.37&rarr;56.37) vol 8,513<br>15:29 missing<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (58.00&rarr;58.02) vol 1,027,773<br>3m 09:15 Up (58.00&rarr;58.11) vol 292,269<br>1m 09:15 Up (58.00&rarr;58.06) vol 86,837</small></td>
 <td class="fail">FAIL</td>
@@ -30046,7 +30033,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (1581.10&rarr;1585.10) vol 5,040<br>15:27 Down (1585.90&rarr;1575.00) vol 4,805<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Down (1595.50&rarr;1575.00) vol 1,959<br>15:29 Flat (1575.00&rarr;1575.00) vol 476<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Down</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1553.30&rarr;1559.20) vol 9,408<br>3m 09:15 Up (1553.30&rarr;1567.00) vol 2,446<br>1m 09:15 Down (1553.30&rarr;1541.90) vol 1,044</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (1553.30&rarr;1559.20) vol 9,384<br>3m 09:15 Up (1553.30&rarr;1567.00) vol 2,422<br>1m 09:15 Down (1553.30&rarr;1541.90) vol 1,020</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -30072,7 +30059,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Flat (0.97&rarr;0.97) vol 658<br>15:27 Up (0.96&rarr;0.97) vol 33,626<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Flat (0.96&rarr;0.96) vol 21,597<br>15:29 Up (0.96&rarr;0.97) vol 12,029<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Flat / 1m 15:28 Flat</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (0.98&rarr;0.96) vol 164,820<br>3m 09:15 Down (0.98&rarr;0.96) vol 136,195<br>1m 09:15 Flat (0.98&rarr;0.98) vol 5,501</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (0.98&rarr;0.96) vol 164,820<br>3m 09:15 Down (0.98&rarr;0.96) vol 136,196<br>1m 09:15 Flat (0.98&rarr;0.98) vol 5,501</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -30098,7 +30085,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (140.82&rarr;140.30) vol 53,879<br>15:27 Up (140.30&rarr;140.58) vol 23,772<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (140.33&rarr;140.48) vol 9,834<br>15:29 Down (140.59&rarr;140.58) vol 2,536<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Up</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (138.45&rarr;136.75) vol 223,652<br>3m 09:15 Down (138.45&rarr;137.67) vol 56,019<br>1m 09:15 Up (138.45&rarr;138.91) vol 15,740</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (138.45&rarr;136.75) vol 223,652<br>3m 09:15 Down (138.45&rarr;137.89) vol 57,074<br>1m 09:15 Up (138.45&rarr;138.91) vol 15,740</small></td>
 <td class="fail">FAIL</td>
 <td>OK (NSE)</td>
 </tr>
@@ -30965,7 +30952,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td class="symbol">WHIRLPOOL</td>
 <td>2026-11-30</td>
 <td>&mdash;</td>
-<td><span class="badge pass">PASS</span><br><small>15:00 Up (805.70&rarr;808.50) vol 21,975<br>15:15 Down (808.50&rarr;808.00) vol 21,866<br>volume PASS</small></td>
+<td><span class="badge pass">PASS</span><br><small>15:00 Up (805.70&rarr;808.35) vol 22,096<br>15:15 Down (808.50&rarr;808.00) vol 21,745<br>volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Down (809.40&rarr;808.85) vol 5,850<br>15:27 Down (809.00&rarr;808.00) vol 8,998<br>trend PASS / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Up (808.40&rarr;810.05) vol 5,784<br>15:29 Down (808.10&rarr;808.00) vol 1,505<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Up / 3m 15:24 Down / 1m 15:28 Up</small></td>
@@ -30992,7 +30979,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>2026-11-30</td>
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Down (301.60&rarr;301.45) vol 5,141<br>15:15 Down (301.45&rarr;299.75) vol 8,072<br>volume FAIL</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:24 Up (299.90&rarr;300.00) vol 3,223<br>15:27 Flat (299.75&rarr;299.75) vol 2,082<br>trend FAIL / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:24 Up (299.90&rarr;300.00) vol 2,619<br>15:27 Flat (299.75&rarr;299.75) vol 2,082<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:28 Down (299.95&rarr;299.00) vol 724<br>15:29 Up (299.00&rarr;299.75) vol 1,027<br>trend FAIL / volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Down</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Down (315.10&rarr;311.80) vol 13,995<br>3m 09:15 Down (315.10&rarr;314.80) vol 1,802<br>1m 09:15 Down (315.10&rarr;313.00) vol 1,621</small></td>
@@ -31357,7 +31344,7 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 <td>&mdash;</td>
 <td><span class="badge fail">FAIL</span><br><small>15:00 Down (2259.60&rarr;2257.80) vol 11,116<br>15:15 Up (2256.90&rarr;2258.00) vol 12,497<br>volume FAIL</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15:24 Up (2253.00&rarr;2260.00) vol 5,782<br>15:27 Down (2258.10&rarr;2258.00) vol 798<br>trend FAIL / volume PASS</small></td>
-<td><span class="badge fail">FAIL</span><br><small>15:28 Down (2260.00&rarr;2258.00) vol 249<br>15:29 Flat (2258.00&rarr;2258.00) vol 218<br>trend FAIL / volume PASS</small></td>
+<td><span class="badge fail">FAIL</span><br><small>15:28 Down (2260.00&rarr;2258.00) vol 224<br>15:29 Flat (2258.00&rarr;2258.00) vol 218<br>trend FAIL / volume PASS</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 15:00 Down / 3m 15:24 Up / 1m 15:28 Down</small></td>
 <td><span class="badge fail">FAIL</span><br><small>15m 09:15 Up (2204.60&rarr;2221.90) vol 1,564<br>3m 09:15 Up (2204.60&rarr;2207.70) vol 138<br>1m 09:15 Down (2204.60&rarr;2191.40) vol 78</small></td>
 <td class="fail">FAIL</td>
@@ -31704,6 +31691,19 @@ Entry: Tue 1 Dec 2026 at the 09:15 open &nbsp;|&nbsp; Exit: 15:27
 
 <tr>
 <td class="symbol">DCMFINSERV</td>
+<td>&mdash;</td>
+<td>&mdash;</td>
+<td>&mdash;<br><small></small></td>
+<td>&mdash;<br><small></small></td>
+<td>&mdash;<br><small></small></td>
+<td>&mdash;<br><small></small></td>
+<td>&mdash;<br><small></small></td>
+<td class="skip">NO DATA</td>
+<td>No data (NSE)</td>
+</tr>
+
+<tr>
+<td class="symbol">INFINIUM</td>
 <td>&mdash;</td>
 <td>&mdash;</td>
 <td>&mdash;<br><small></small></td>
