@@ -43,16 +43,13 @@
 # Estimated minute volumes are labelled in the report.
 #
 # ALL of these must hold:
-#   1) 15m trend: the 15:00 and 15:15 candles have the same non-flat colour.
-#   2) 3m trend: the 15:24 and 15:27 candles have the same non-flat colour.
-#   3) 1m trend: the 15:28 and 15:29 candles have the same non-flat colour.
-#   4) The second-last candles of all three timeframes (15m 15:00, 3m 15:24,
+#   1) The second-last candles of all three timeframes (15m 15:00, 3m 15:24,
 #      1m 15:28) have the SAME trend (the "aligned trend").
-#   5) The morning candles (09:15) of all three timeframes (15m 09:15, 3m 09:15,
+#   2) The morning candles (09:15) of all three timeframes (15m 09:15, 3m 09:15,
 #      1m 09:15) have that SAME aligned trend too.
 #
 # Trend is the candle colour (close > open is Up, close < open is Down).
-# All nine candles must be non-flat. Volume is shown for reference.
+# All six candles must be non-flat. Volume is shown for reference.
 #
 # DIRECTION: set by DIRECTION_RULE below (default: trade WITH the aligned
 # second-last candles' trend: Up = LONG, Down = SHORT).
@@ -63,7 +60,7 @@
 #
 # OPTIONAL HISTORICAL REPLAY (disabled for the daily scan)
 #   When SEARCH_HISTORY is enabled, earlier sessions are searched separately, newest
-#   first, with the SAME five rules. The search for a stock stops at the first
+#   first, with the same two alignment rules. The search for a stock stops at the first
 #   (most recent) past signal (HISTORY_MAX_SIGNALS_PER_STOCK = 1; set None to
 #   collect every signal in the window), then the scanner moves on to the next
 #   stock. A stock with no past signal is simply skipped.
@@ -88,8 +85,8 @@
 #     high-low range) are dropped and treated as MISSING.
 #   * Every row in the report shows each candle's open -> close and volume, so
 #     any signal can be checked against a chart in seconds.
-#   * Single-stock audit:   python nse_daily_scanner_15m_trend_only.py --check RELIANCE TCS
-#   * Raw feed diagnostics: python nse_daily_scanner_15m_trend_only.py --nse-debug RELIANCE
+#   * Single-stock audit:   python nse_daily_scanner_15m_alignment_only.py --check RELIANCE TCS
+#   * Raw feed diagnostics: python nse_daily_scanner_15m_alignment_only.py --nse-debug RELIANCE
 #
 # INSTALL:
 #   python -m pip install pandas requests
@@ -134,7 +131,7 @@ MAX_RETRIES = 3
 
 REQUEST_TIMEOUT = 20
 
-# If fewer than this share of scanned symbols have all nine required candles,
+# If fewer than this share of scanned symbols have all six required candles,
 # the report shows a "data looks incomplete" warning. Kept low because
 # illiquid stocks often have a no-trade candle.
 SESSION_COMPLETE_SHARE = 0.20
@@ -142,13 +139,14 @@ SESSION_COMPLETE_SHARE = 0.20
 # A short description of the rules, shown at the top of every report and in the
 # console so a result can always be tied to the rule set that produced it.
 STRATEGY_RULES = (
-    "same-colour closing pairs on 15m, 3m and 1m | "
-    "aligned second-last trend | morning (09:15) trend"
+    "15m 15:00, 3m 15:24 and 1m 15:28 share one trend | "
+    "09:15 on all three timeframes matches that trend"
 )
+
 
 # Shown in every report: what NSE's 1-minute feed cannot give exactly.
 NSE_FEED_NOTE = (
-    "A signal requires all nine candles. The scanner checks suspicious closing volume against "
+    "A signal requires all six candles. The scanner checks suspicious closing volume against "
     "NSE's dated EQ bhavcopy when available. Gaps can be recovered from validated NSE "
     "30-second bars. Verified NSE 15-minute candles can establish a failed trend rule when minute data is incomplete."
 )
@@ -287,11 +285,11 @@ MIN_EXPECTED_EQ_SYMBOLS = 1800
 # REQUIRED CANDLES
 # =============================================================================
 
-# The nine candles read on the completed signal session: (timeframe, start).
+# The six candles read on the completed signal session: (timeframe, start).
 # All are built from NSE's 1-minute candles (the 1m ones are used as they are).
 MORNING_SLOTS = [("15m", 915), ("3m", 915), ("1m", 915)]
-CLOSING_PAIRS = [("15m", 1500, 1515), ("3m", 1524, 1527), ("1m", 1528, 1529)]
-SLOTS = MORNING_SLOTS + [(tf, hm) for tf, first, last in CLOSING_PAIRS for hm in (first, last)]
+SECOND_LAST_SLOTS = [("15m", 1500), ("3m", 1524), ("1m", 1528)]
+SLOTS = MORNING_SLOTS + SECOND_LAST_SLOTS
 
 SLOT_KEYS = [f"{tf}_{hm:04d}" for tf, hm in SLOTS]
 
@@ -478,7 +476,7 @@ def clean_candle_data(df):
 #     (09:15:55), the latest day at the minute's start (09:15:00): every stamp
 #     is floored to its minute, exact repeats are dropped and other rows of the
 #     same minute are merged;
-#   * daily reconciliation includes post-close prints. Signal candles end at 15:29.
+#   * daily reconciliation includes post-close prints. The 15:28 minute is the last signal input.
 # It is unofficial and undocumented, so it can change or be blocked.
 #
 # Regular candles are requested at one-minute resolution;
@@ -1286,7 +1284,7 @@ def nse_preflight():
     print()
     print("NSE CHECK FAILED - the scan will not run.")
     print("  " + detail)
-    print("  Run python nse_daily_scanner_15m_trend_only.py --nse-debug NIFTYBEES to inspect the clock reference.")
+    print("  Run python nse_daily_scanner_15m_alignment_only.py --nse-debug NIFTYBEES to inspect the clock reference.")
     print("  Check the reference dates and timestamps before applying a manual time shift.")
 
     return False
@@ -1539,11 +1537,8 @@ def evaluate_rows(rows):
     Entry is on the next trading day. The 3m and 15m candles are built from
     the signal session's cleaned 1-minute NSE candles.
 
-    1) The 15m 15:00 and 15:15 candles have the same non-flat colour.
-    2) The 3m 15:24 and 15:27 candles have the same non-flat colour.
-    3) The 1m 15:28 and 15:29 candles have the same non-flat colour.
-    4) 15m 15:00, 3m 15:24 and 1m 15:28 candles all have the same trend.
-    5) 15m 09:15, 3m 09:15 and 1m 09:15 candles have that same trend too.
+    1) 15m 15:00, 3m 15:24 and 1m 15:28 candles all have the same trend.
+    2) 15m 09:15, 3m 09:15 and 1m 09:15 candles have that same trend too.
     """
 
     if rows is None or rows.empty:
@@ -1558,7 +1553,7 @@ def evaluate_rows(rows):
 
 
 def evaluate_session(rows, previous_day, entry, day_rows=None):
-    """Evaluate the five rules using only the selected session's candles.
+    """Evaluate the two rules using only the selected session's candles.
     `entry` labels the next trading session. A historical caller can pass the
     signal session's 1-minute rows directly in `day_rows`."""
 
@@ -1608,19 +1603,13 @@ def evaluate_session(rows, previous_day, entry, day_rows=None):
         c = candles[key]
         return candle_direction(c["open"], c["close"]) if c else 0
 
-    t15_1500, t15_1515 = trend("15m_1500"), trend("15m_1515")
-    t3_24, t3_27 = trend("3m_1524"), trend("3m_1527")
-    t1_28, t1_29 = trend("1m_1528"), trend("1m_1529")
+    t15_1500 = trend("15m_1500")
+    t3_24 = trend("3m_1524")
+    t1_28 = trend("1m_1528")
     t15_0915, t3_0915, t1_0915 = trend("15m_0915"), trend("3m_0915"), trend("1m_0915")
 
     def is_est(key):
         return bool(candles[key] and candles[key].get("est"))
-
-    cond_15m = t15_1500 != 0 and t15_1500 == t15_1515
-    cond_3m = t3_24 != 0 and t3_24 == t3_27
-    cond_1m = t1_28 != 0 and t1_28 == t1_29
-
-    volume_keys = ("15m_1500", "15m_1515", "3m_1524", "3m_1527", "1m_1528", "1m_1529")
 
     # Second-last candles of all three timeframes share one (non-flat) trend.
     cond_align = t15_1500 != 0 and t15_1500 == t3_24 == t1_28
@@ -1628,7 +1617,7 @@ def evaluate_session(rows, previous_day, entry, day_rows=None):
     # The morning (09:15) candles of all three timeframes have that same trend.
     cond_morning = cond_align and t15_0915 == t3_0915 == t1_0915 == t15_1500
 
-    cond = not missing and cond_15m and cond_3m and cond_1m and cond_align and cond_morning
+    cond = not missing and cond_align and cond_morning
 
     # Direction anchors on the alignment trend: when cond is True the 15m 15:00,
     # 3m 15:24 and 1m 15:28 candles all share it.
@@ -1644,20 +1633,17 @@ def evaluate_session(rows, previous_day, entry, day_rows=None):
         "entry_day": entry,
         "direction": direction if cond else None,
         "cond": cond,
-        "cond_15m": cond_15m,
-        "cond_3m": cond_3m,
-        "cond_1m": cond_1m,
         "cond_align": cond_align,
         "cond_morning": cond_morning,
         "missing": missing,
         "candles": candles,
         "estimated": [slot_label(k) for k in SLOT_KEYS if is_est(k)],
-        "vol_estimated": any(is_est(k) for k in volume_keys),
+        "vol_estimated": any(is_est(f"{tf}_{hm:04d}") for tf, hm in SECOND_LAST_SLOTS),
         "tail_1m": sorted(h for h in one_day if h >= 1500),
         "details": {
-            "t15_1500": t15_1500, "t15_1515": t15_1515,
-            "t3_24": t3_24, "t3_27": t3_27,
-            "t1_28": t1_28, "t1_29": t1_29,
+            "t15_1500": t15_1500,
+            "t3_24": t3_24,
+            "t1_28": t1_28,
             "t15_0915": t15_0915, "t3_0915": t3_0915, "t1_0915": t1_0915,
         },
     }
@@ -1696,15 +1682,13 @@ def quick_check(day_rows):
         int(h): (o, c) for h, o, c in zip(day_rows["hm"], day_rows["open"], day_rows["close"])
     }
 
-    if 915 not in candle or 1528 not in candle or 1529 not in candle:
+    if 915 not in candle or 1528 not in candle:
         return False
 
     t_28 = candle_direction(*candle[1528])
     t_915 = candle_direction(*candle[915])
 
-    t_29 = candle_direction(*candle[1529])
-    return t_28 != 0 and t_915 == t_28 == t_29
-
+    return t_28 != 0 and t_915 == t_28
 
 
 def trade_outcome(groups, calendar, day, direction, exit_time=EXIT_TIME_LABEL):
@@ -1777,7 +1761,7 @@ def trade_outcome(groups, calendar, day, direction, exit_time=EXIT_TIME_LABEL):
 
 def find_historical_signals(rows):
     """Search a stock's earlier sessions, newest first, for signals (the same
-    five rules as today's scan) and replay each trade. Stops after
+    two rules as today's scan) and replay each trade. Stops after
     HISTORY_MAX_SIGNALS_PER_STOCK signals (default 1); a stock with none returns
     an empty list. The latest completed session is today's signal, not history."""
 
@@ -2094,6 +2078,7 @@ def native_quarter_failure(symbol, day, result, rows):
     start = int(pd.Timestamp(day, tz="UTC").timestamp())
     raw = chart_bars(symbol, 900, start, start + 86399)
     bars = {}
+    required_hm = {hm for tf, hm in SLOTS if tf == "15m"}
     for r in raw:
         epoch = float(r["time"])
         if not math.isfinite(epoch):
@@ -2105,7 +2090,7 @@ def native_quarter_failure(symbol, day, result, rows):
         if stamp.second or stamp.microsecond or stamp.nanosecond or stamp.minute % 15:
             return ""
         hm = stamp.hour * 100 + stamp.minute
-        if not 915 <= hm <= 1515:
+        if hm not in required_hm:
             continue
         o, h, l, c, v = (float(r[k]) for k in ("open", "high", "low", "close", "volume"))
         if (hm in bars or not all(math.isfinite(n) for n in (o, h, l, c, v))
@@ -2113,7 +2098,7 @@ def native_quarter_failure(symbol, day, result, rows):
                 or v < 0 or not v.is_integer() or (v == 0 and h != l)):
             return ""
         bars[hm] = (o, h, l, c, int(v))
-    if len(bars) < 2 or 1500 not in bars or 1515 not in bars:
+    if not bars:
         return ""
     # Match the native window volumes to the observed minute sums. A rejected
     # constituent, a corrected quantity or a conflicting price range invalidates the proof.
@@ -2121,7 +2106,7 @@ def native_quarter_failure(symbol, day, result, rows):
     trusted_zero = rows.attrs.get("zero_minutes", {}).get(day, set())
     observed = rows.attrs.get("observed", {}).get(day, set())
     trends = {}
-    for hm in (1500, 1515):
+    for hm in bars:
         which = set(window_minutes(hm, 15))
         minutes = session.loc[session.index.isin(which)]
         o, h, l, c, volume = bars[hm]
@@ -2137,8 +2122,8 @@ def native_quarter_failure(symbol, day, result, rows):
     for hm, trend in trends.items():
         if trend == 0:
             return f"NSE's {hm_text(hm)} 15m candle is flat."
-    if len(trends) == 2 and trends[1500] != trends[1515]:
-        return "NSE's 15:00 and 15:15 15m candles have opposite colours."
+    if len(set(trends.values())) > 1:
+        return "NSE's 09:15 and 15:00 15m candles have opposite colours."
     return ""
 
 
@@ -2369,7 +2354,7 @@ def retry_failed(results):
 
 def session_warning(results):
     """Warn about broad data-quality problems: many symbols missing one of the
-    9 required candles. Returns text or None."""
+    6 required candles. Returns text or None."""
 
     if not results:
         return None
@@ -2379,9 +2364,9 @@ def session_warning(results):
 
     if share < SESSION_COMPLETE_SHARE:
         return (
-            f"Only {share:.0%} of scanned symbols have all nine required candles "
-            f"(09:15 on 15m, 3m and 1m; 15m 15:00 and 15:15; 3m 15:24 and 15:27; "
-            f"1m 15:28 and 15:29). "
+            f"Only {share:.0%} of scanned symbols have all six required candles "
+            f"(09:15 on 15m, 3m and 1m; 15m 15:00, 3m 15:24, "
+            f"and 1m 15:28). "
             f"The data may be unusually incomplete - treat matches with "
             f"extra caution and verify on a chart."
             + (
@@ -2547,7 +2532,7 @@ def candle_text(candle, label):
 
 
 def final_signals(results):
-    """Every signal to show: each stock that passes all five rules on NSE data."""
+    """Every signal to show: each stock that passes both alignment rules on NSE data."""
 
     signals = [
         {
@@ -2571,29 +2556,23 @@ def build_funnel(results):
     simply being strict."""
 
     got_data = [r for r in results if r.get("status") not in ("NO_DATA", "ERROR", "AUCTION_ONLY")]
-    evaluated = [r for r in results if "cond_15m" in r]
+    evaluated = [r for r in results if "cond_align" in r]
     full = [r for r in evaluated if not r.get("missing")]
-    step_1 = [r for r in full if r.get("cond_15m")]
-    step_2 = [r for r in step_1 if r.get("cond_3m")]
-    step_3 = [r for r in step_2 if r.get("cond_1m")]
-    step_4 = [r for r in step_3 if r.get("cond_align")]
-    step_5 = [r for r in step_4 if r.get("cond_morning")]
+    aligned = [r for r in full if r.get("cond_align")]
+    matched = [r for r in aligned if r.get("cond_morning")]
 
     return [
         ("Stocks scanned", len(results)),
         ("Data downloaded (no error / no-data)", len(got_data)),
         ("A completed session found", len(evaluated)),
-        ("All nine candles present", len(full)),
-        ("15m: 15:00 and 15:15 have the same non-flat colour", len(step_1)),
-        ("3m: 15:24 and 15:27 have the same non-flat colour", len(step_2)),
-        ("1m: 15:28 and 15:29 have the same non-flat colour", len(step_3)),
-        ("Same trend: 15m 15:00 = 3m 15:24 = 1m 15:28", len(step_4)),
-        ("Morning 09:15 candles (15m, 3m, 1m) share that trend (final signals)", len(step_5)),
+        ("All six candles present", len(full)),
+        ("Same trend: 15m 15:00 = 3m 15:24 = 1m 15:28", len(aligned)),
+        ("Morning 09:15 candles (15m, 3m, 1m) share that trend (final signals)", len(matched)),
     ]
 
 
 def missing_summary(results):
-    """How many stocks lack each of the nine signal-session candles.
+    """How many stocks lack each of the six signal-session candles.
     Returns (per_slot, evaluated_count)."""
 
     evaluated = [r for r in results if r.get("previous_day") and r.get("status") != "AUCTION_ONLY"]
@@ -2654,13 +2633,10 @@ def source_health(results):
 def failed_rules(result):
     """Names of the rules a result fails (plus data problems)."""
 
-    if "cond_15m" not in result:
+    if "cond_align" not in result:
         return ["no usable data"]
 
     checks = (
-        ("cond_15m", "15m trend (15:00 and 15:15 share a non-flat colour)"),
-        ("cond_3m", "3m trend (15:24 and 15:27 share a non-flat colour)"),
-        ("cond_1m", "1m trend (15:28 and 15:29 share a non-flat colour)"),
         ("cond_align", "alignment (15m 15:00 = 3m 15:24 = 1m 15:28)"),
         ("cond_morning", "morning 09:15 candles"),
     )
@@ -2680,7 +2656,7 @@ def closest_misses(results, limit=25):
     found = []
 
     for r in results:
-        if r.get("status") != "FAIL" or "cond_15m" not in r or r.get("missing"):
+        if r.get("status") != "FAIL" or "cond_align" not in r or r.get("missing"):
             continue
 
         failed = failed_rules(r)
@@ -2900,30 +2876,16 @@ def build_table_row(r):
     status_class = {"PASS": "pass", "FAIL": "fail"}.get(status, "skip")
 
     if details:
-        note_15m = (
-            candle_text(candles.get("15m_1500"), "15:00") + "<br>"
-            + candle_text(candles.get("15m_1515"), "15:15")
+        note_align = "<br>".join(
+            candle_text(candles.get(f"{tf}_{hm:04d}"), f"{tf} {hm_text(hm)}")
+            for tf, hm in SECOND_LAST_SLOTS
         )
-        note_3m = (
-            candle_text(candles.get("3m_1524"), "15:24") + "<br>"
-            + candle_text(candles.get("3m_1527"), "15:27")
-        )
-        note_1m = (
-            candle_text(candles.get("1m_1528"), "15:28") + "<br>"
-            + candle_text(candles.get("1m_1529"), "15:29")
-        )
-        note_align = (
-            f'15m 15:00 {trend_name(details["t15_1500"])} / '
-            f'3m 15:24 {trend_name(details["t3_24"])} / '
-            f'1m 15:28 {trend_name(details["t1_28"])}'
-        )
-        note_morning = (
-            candle_text(candles.get("15m_0915"), "15m 09:15") + "<br>"
-            + candle_text(candles.get("3m_0915"), "3m 09:15") + "<br>"
-            + candle_text(candles.get("1m_0915"), "1m 09:15")
+        note_morning = "<br>".join(
+            candle_text(candles.get(f"{tf}_{hm:04d}"), f"{tf} {hm_text(hm)}")
+            for tf, hm in MORNING_SLOTS
         )
     else:
-        note_15m = note_3m = note_1m = note_align = note_morning = ""
+        note_align = note_morning = ""
 
     data_label = {
         "OK": "OK", "NO_DATA": "No data", "ERROR": "Error",
@@ -2955,9 +2917,6 @@ def build_table_row(r):
 <td class="symbol">{esc(r.get('symbol', ''))}</td>
 <td>{esc(r['previous_day']) if r.get('previous_day') else DASH}</td>
 <td>{cell(r.get('direction'))}</td>
-<td>{badge(None if r.get('missing') else r.get('cond_15m'))}<br><small>{note_15m}</small></td>
-<td>{badge(None if r.get('missing') else r.get('cond_3m'))}<br><small>{note_3m}</small></td>
-<td>{badge(None if r.get('missing') else r.get('cond_1m'))}<br><small>{note_1m}</small></td>
 <td>{badge(None if r.get('missing') else r.get('cond_align'))}<br><small>{note_align}</small></td>
 <td>{badge(None if r.get('missing') else r.get('cond_morning'))}<br><small>{note_morning}</small></td>
 <td class="{status_class}">{esc(result_label)}</td>
@@ -3113,9 +3072,6 @@ Entry: {esc(fmt_day(entry_day))} at the 09:15 open &nbsp;|&nbsp; Historical exit
 <th>Symbol</th>
 <th>Signal session</th>
 <th>Direction</th>
-<th>15m trend<br><small>15:00 and 15:15 same colour</small></th>
-<th>3m trend<br><small>15:24 and 15:27 same colour</small></th>
-<th>1m trend<br><small>15:28 and 15:29 same colour</small></th>
 <th>Alignment<br><small>15m 15:00 = 3m 15:24 = 1m 15:28 trend</small></th>
 <th>Morning candles<br><small>09:15 candles (15m, 3m, 1m) = that same trend</small></th>
 <th>Result</th>
@@ -3130,15 +3086,10 @@ Entry: {esc(fmt_day(entry_day))} at the 09:15 open &nbsp;|&nbsp; Historical exit
 
 <div class="footer">
 <b>STRATEGY (15-minute, 3-minute and 1-minute candles)</b><br>
-Read on the latest completed session. Candles are labelled by start
-time: the last candles are 15m 15:15 (second last 15:00), 3m 15:27 (second last 15:24)
-and 1m 15:29 (second last 15:28). A stock matches only when ALL of these hold:<br>
-1) The 15m 15:00 and 15:15 candles have the same non-flat colour.<br>
-2) The 3m 15:24 and 15:27 candles have the same non-flat colour.<br>
-3) The 1m 15:28 and 15:29 candles have the same non-flat colour.<br>
-4) The 15m 15:00, 3m 15:24 and 1m 15:28 candles all have the same trend.<br>
-5) The morning candles (09:15) of the 15m, 3m and 1m timeframes have that same trend too.<br>
-All nine candles must be non-flat. Volume is shown for reference.<br>
+Read on the latest completed session using candle start times.<br>
+1) The 15m 15:00, 3m 15:24 and 1m 15:28 candles share one trend.<br>
+2) The 09:15 candles on all three timeframes share that same trend.<br>
+All six candles must be non-flat. Volume is shown for reference.<br>
 {esc(direction_text)}<br>
 <b>Entry:</b> the 09:15 open on entry day. <b>Exit:</b> {esc(EXIT_TIME_LABEL)}.<br>
 {history_footnote}
@@ -3163,7 +3114,7 @@ a chart.
 
 
 # =============================================================================
-# SINGLE-STOCK AUDIT   (python nse_daily_scanner_15m_trend_only.py --check RELIANCE TCS)
+# SINGLE-STOCK AUDIT   (python nse_daily_scanner_15m_alignment_only.py --check RELIANCE TCS)
 # =============================================================================
 
 def print_audit(r):
@@ -3206,10 +3157,7 @@ def print_audit(r):
             f"close {c['close']:.2f}  vol {c['volume']:,}"
         )
 
-    if "cond_15m" in r and not r.get("missing"):
-        print(f"  15m 15:00 and 15:15 same non-flat colour: {r['cond_15m']}")
-        print(f"  3m 15:24 and 15:27 same non-flat colour: {r['cond_3m']}")
-        print(f"  1m 15:28 and 15:29 same non-flat colour: {r['cond_1m']}")
+    if "cond_align" in r and not r.get("missing"):
         print(f"  15m 15:00 = 3m 15:24 = 1m 15:28 trend: {r['cond_align']}")
         print(f"  09:15 candles (15m, 3m, 1m) share that trend: {r['cond_morning']}")
 
@@ -3231,7 +3179,7 @@ def print_audit(r):
 def audit_symbols(symbols):
 
     if not symbols:
-        print("Usage: python nse_daily_scanner_15m_trend_only.py --check SYMBOL [SYMBOL ...]")
+        print("Usage: python nse_daily_scanner_15m_alignment_only.py --check SYMBOL [SYMBOL ...]")
         return
 
     for symbol in symbols:
@@ -3239,7 +3187,7 @@ def audit_symbols(symbols):
 
 
 # =============================================================================
-# NSE DEBUG   (python nse_daily_scanner_15m_trend_only.py --nse-debug RELIANCE)
+# NSE DEBUG   (python nse_daily_scanner_15m_alignment_only.py --nse-debug RELIANCE)
 # =============================================================================
 
 def nse_debug(symbols):
