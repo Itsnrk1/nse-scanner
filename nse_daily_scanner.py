@@ -34,8 +34,7 @@
 #   1m        15:28      15:29
 #   3m        15:24      15:27
 #   15m       15:00      15:15
-# Latest completed session: all six candles align in one non-flat direction.
-# Preceding session: the three second-last candles align in one non-flat
+# Each session: the three second-last candles align in one non-flat
 # direction of their own. The final candles may be up, down or flat.
 # The two sessions may have different colours. There is no cross-date alignment.
 # On BOTH dates, the volume of each second-last candle must strictly exceed
@@ -135,8 +134,8 @@ SESSION_COMPLETE_SHARE = 0.20
 # A short description of the rules, shown at the top of every report and in the
 # console so a result can always be tied to the rule set that produced it.
 STRATEGY_RULES = (
-    "Latest session: all six closing candles align. Preceding session: "
-    "the three second-last closing candles align independently and set the trade direction. "
+    "On each session, the three second-last closing candles align independently. "
+    "Final candles have no colour restriction. Preceding session alignment sets the trade direction. "
     "On each date, the second-last volume must strictly exceed the last volume "
     "in all three timeframes. No morning or cross-session alignment filter."
 )
@@ -280,7 +279,7 @@ MIN_EXPECTED_EQ_SYMBOLS = 1800
 # =============================================================================
 
 # Each session uses the same closing windows, all on the NSE 09:15 grid.
-# Six latest colours and three earlier colours align independently. Each date has three volume tests.
+# Each session aligns its own three second-last colours and has three volume tests.
 CLOSING_PAIRS = {"1m": (1528, 1529), "3m": (1524, 1527), "15m": (1500, 1515)}
 SLOTS = [(tf, hm) for tf, pair in CLOSING_PAIRS.items() for hm in pair]
 SLOT_KEYS = [f"{tf}_{hm:04d}" for tf, hm in SLOTS]
@@ -1520,9 +1519,8 @@ def matches_colour(reference, *bars):
 
 
 def trend_keys(session, tf):
-    """The earlier session uses the last candle only for its volume."""
-    keys = pair_keys(tf)
-    return keys if session == "Latest" else keys[:1]
+    """On both dates, the last candle is used only for its volume."""
+    return pair_keys(tf)[:1]
 
 
 def check_labels():
@@ -1992,7 +1990,7 @@ def partial_failure(rows, result):
             empty.update(REQUIRED_MINUTES - observed - native)
         for key, span in WINDOWS.items():
             if not candles.get(key) and set(span) <= empty:
-                return f"{day} Â· {slot_label(key)} has no traded print."
+                return f"{day} · {slot_label(key)} has no traded print."
         # Never compare a colour from one session against the other session.
         colours = {}
         for tf in CLOSING_PAIRS:
@@ -2002,14 +2000,14 @@ def partial_failure(rows, result):
                     continue
                 label, colour = slot_label(key), bar_trend(bar)
                 if colour == 0:
-                    return f"{day} Â· {label} is flat."
+                    return f"{day} · {label} is flat."
                 if -colour in colours:
-                    return f"{day} Â· {colours[-colour]} and {label} have opposite colours."
+                    return f"{day} · {colours[-colour]} and {label} have opposite colours."
                 colours[colour] = label
             a, b = pair_keys(tf)
             if (result["checks"][session, tf, "volume"] is False
                     and not (candles[a]["est"] or candles[b]["est"])):
-                return f"{day} Â· {slot_label(a)} volume must exceed {slot_label(b)} volume."
+                return f"{day} · {slot_label(a)} volume must exceed {slot_label(b)} volume."
     return ""
 
 
@@ -2751,12 +2749,12 @@ def timeframe_cell(r, tf):
     groups = []
     for session, _, field in SESSION_FIELDS:
         bars = r[field]
-        rule = "Both colours" if session == "Latest" else "Second-last colour"
+        rule = "Second-last colour"
         lines = "<br>".join(candle_text(bars[key], slot_label(key).split()[1])
                             for key in pair_keys(tf))
         groups.append(
-            f"<b>{session}</b> Â· {rule} {badge(checks[session, tf, 'trend'])}"
-            f" Â· Volume {badge(checks[session, tf, 'volume'])}<br><small>{lines}</small>"
+            f"<b>{session}</b> · {rule} {badge(checks[session, tf, 'trend'])}"
+            f" · Volume {badge(checks[session, tf, 'volume'])}<br><small>{lines}</small>"
         )
     return "<td>" + "<br><br>".join(groups) + "</td>"
 
@@ -2908,7 +2906,7 @@ def generate_html_report(results, elapsed, universe_source, run_note=None):
 <body>
 <div class="container">
 
-<h1>NSE Momentum Scanner Â· 1m / 3m / 15m Â· Two-session closing strategy</h1>
+<h1>NSE Momentum Scanner · 1m / 3m / 15m · Two-session closing strategy</h1>
 
 <div class="subtitle">
 Generated: {esc(scan_time)}<br>
@@ -2954,17 +2952,16 @@ Entry: {esc(fmt_day(entry_day))} at the 09:15 open &nbsp;|&nbsp; Historical exit
 
 <div class="footer">
 <b>Rules for the two completed sessions</b><br>
-Latest session: all six closing candles must share one non-flat colour.<br>
-Earlier session: only 1m 15:28, 3m 15:24 and 15m 15:00 must share one non-flat colour.
-The earlier final candles may be green, red or flat. The two sessions may have different colours.<br>
-On each date: closing volumes must satisfy 1m 15:28 &gt; 15:29 Â· 3m 15:24 &gt; 15:27 Â· 15m 15:00 &gt; 15:15.<br>
+On each session, only 1m 15:28, 3m 15:24 and 15m 15:00 must share one non-flat colour.
+The final candles on both dates may be green, red or flat. The two sessions may have different colours.<br>
+On each date: closing volumes must satisfy 1m 15:28 &gt; 15:29 · 3m 15:24 &gt; 15:27 · 15m 15:00 &gt; 15:15.<br>
 No morning filter.<br>
 {esc(direction_text)}<br>
 <b>Entry:</b> the 09:15 open on entry day. <b>Exit:</b> {esc(EXIT_TIME_LABEL)}.<br>
 {history_footnote}
 <b>Data notes:</b> NSE minute bars are aggregated on the 09:15 grid using the first open,
 last close and summed volume. <b>{esc(NSE_FEED_NOTE)}</b> Prices are rounded to 2 decimals.
-All twelve required candles must be present; the three earlier final candles may be flat. INCOMPLETE means a required candle is missing and the remaining evidence cannot decide the signal.
+All twelve required candles must be present; all six final candles may be flat. INCOMPLETE means a required candle is missing and the remaining evidence cannot decide the signal.
 NO DATA / ERROR mean NSE had nothing
 for the stock or could not be reached; those stocks are never filled in from another source.
 Each candle is shown as open&rarr;close with its volume so a signal can be checked against
@@ -3009,7 +3006,7 @@ def print_audit(r):
             c = candles.get(key)
             tf = key.split("_")[0]
             label = slot_label(key)
-            if session == "Earlier" and key not in trend_keys(session, tf):
+            if key not in trend_keys(session, tf):
                 label += " (volume only)"
             if c is None:
                 print(f"  {label:<10} missing")
