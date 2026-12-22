@@ -1,5 +1,5 @@
 # =============================================================================
-# NSE DAILY MOMENTUM SCANNER - 1m / 3m / 15m TWO-SESSION CLOSING ALIGNMENT
+# NSE DAILY MOMENTUM SCANNER - 1m / 3m TWO-SESSION CLOSING CLASH
 #                              (NSE DATA ONLY)
 # =============================================================================
 #
@@ -33,20 +33,18 @@
 #          Second-last    Last
 #   1m        15:28      15:29
 #   3m        15:24      15:27
-#   15m       15:00      15:15
-# Latest session: 1m, 3m and 15m second-last candles align.
-# Preceding session: only 1m and 3m second-last candles align.
-# Each session has its own non-flat aligned colour. Final colours are unrestricted.
-# The two sessions may have different colours. There is no cross-date alignment.
-# In each applicable timeframe the second-last volume must exceed the final volume.
-# No preceding-session 15m or morning candle condition. Ten closing bars are required.
-# Direction follows the preceding session's aligned 1m and 3m second-last candles.
+# Latest session: 1m 15:28 and 3m 15:24 must have opposite non-flat colours.
+# Preceding session: 1m 15:28 must match latest session's 1m 15:28 colour.
+# Latest 1m, latest 3m and preceding 1m: second-last volume > final volume.
+# The final candles are used only for volume; their colours are unrestricted.
+# No 15m, morning or preceding-session 3m condition. Six closing bars are required.
+# Direction follows the aligned 1m second-last candles across the two sessions.
 #
 # Each candle uses the first traded open, last traded close and summed volume.
 # A dated NSE EQ bhavcopy helps identify closing rows carrying cumulative volume.
 # Estimates are flagged. Unverified gaps block the affected candles.
 #
-# Up means close > open and down means close < open. Every candle used for trend alignment must be non-flat.
+# Up means close > open and down means close < open. Every candle used for trend comparison must be non-flat.
 # The preceding session sets direction: green LONG and red SHORT.
 # TRADE:     Entry = the 09:15 OPEN of the entry day, Exit = EXIT_TIME_LABEL.
 #
@@ -127,24 +125,24 @@ MAX_RETRIES = 3
 
 REQUEST_TIMEOUT = 20
 
-# If fewer than this share of scanned symbols have all ten required candles,
+# If fewer than this share of scanned symbols have all six required candles,
 # the report shows a "data looks incomplete" warning. Kept low because
 # illiquid stocks often have a no-trade candle.
 SESSION_COMPLETE_SHARE = 0.20
 
 # A short description of the rules, shown at the top of every report and in the
 # console so a result can always be tied to the rule set that produced it.
-SCANNER_REVISION = "2026-12-22-CLOSING-3TF-2TF-VOLUME-ONLY-FINAL"
+SCANNER_REVISION = "2026-12-22-1M3M-CLASH-PRIOR1M-ALIGN"
 
 STRATEGY_RULES = (
-    "Latest session: 1m, 3m and 15m second-last candles align. Preceding session: only 1m and 3m align. "
-    "Final candles have no colour restriction. Preceding session alignment sets the trade direction. "
-    "Second-last volume must strictly exceed final volume in each applicable timeframe. "
-    "No preceding-session 15m, morning or cross-session alignment filter."
+    "Latest: 1m 15:28 and 3m 15:24 must be opposite, non-flat colours. "
+    "Earlier 1m 15:28 must match latest 1m 15:28 and this alignment sets direction. "
+    "Second-last volume must exceed final volume for latest 1m, latest 3m and earlier 1m. "
+    "Final colours are unrestricted. No 15m, morning or earlier 3m filter."
 )
 
 NSE_FEED_NOTE = (
-    "The ten closing bars use NSE minute data. Verified NSE half-minute bars can fill gaps. "
+    "The six closing bars use NSE minute data. Verified NSE half-minute bars can fill gaps. "
     "Unverified minute gaps block a match. Closing volume estimates are labelled and used in the comparison."
 )
 
@@ -194,7 +192,7 @@ NSE_MAX_COOLDOWNS = 4
 # (it is not working from this network / the API changed).
 NSE_GIVE_UP_AFTER = 40
 
-# Default direction follows the preceding session's aligned second-last candles.
+# Default direction follows the preceding 1m second-last candle, aligned with latest 1m.
 #   "FOLLOW_ALIGNED" -> trade WITH the preceding-session trend (Up = LONG,
 #                       Down = SHORT)
 #   The legacy setting FADE_ALIGNED is retained for compatibility; direction
@@ -282,12 +280,12 @@ MIN_EXPECTED_EQ_SYMBOLS = 1800
 # =============================================================================
 
 # Closing windows use the NSE 09:15 grid.
-# Latest uses all three timeframes; Earlier deliberately omits 15m.
-CLOSING_PAIRS = {"1m": (1528, 1529), "3m": (1524, 1527), "15m": (1500, 1515)}
+# Latest uses 1m and 3m. Earlier uses 1m only.
+CLOSING_PAIRS = {"1m": (1528, 1529), "3m": (1524, 1527)}
 SLOTS = [(tf, hm) for tf, pair in CLOSING_PAIRS.items() for hm in pair]
 SLOT_KEYS = [f"{tf}_{hm:04d}" for tf, hm in SLOTS]
 SESSION_FIELDS = (("Latest", "previous_day", "candles"), ("Earlier", "prior_day", "prior_candles"))
-SESSION_TIMEFRAMES = {"Latest": ("1m", "3m", "15m"), "Earlier": ("1m", "3m")}
+SESSION_TIMEFRAMES = {"Latest": ("1m", "3m"), "Earlier": ("1m",)}
 
 
 # =============================================================================
@@ -1535,14 +1533,19 @@ def trend_keys(session, tf):
     return pair_keys(tf)[:1] if tf in SESSION_TIMEFRAMES[session] else ()
 
 
+def opposite_colour(first, second):
+    """Both must be non-flat, with opposite directions; missing evidence is unknown."""
+    if not first or not second:
+        return None
+    side = bar_trend(first)
+    return side != 0 and bar_trend(second) == -side
+
+
 def check_labels():
-    """List both sessions' separate alignment and volume checks."""
+    """The actual five conditions (two trend comparisons and three volume checks)."""
+    yield ("Latest", "3m", "trend"), "Latest 1m 15:28 and 3m 15:24 have opposite non-flat colours"
+    yield ("Earlier", "1m", "trend"), "Earlier 1m 15:28 aligns with latest 1m 15:28"
     for session, _, _ in SESSION_FIELDS:
-        reference = "3m 15:24" if session == "Latest" else "1m 15:28"
-        for tf in SESSION_TIMEFRAMES[session]:
-            slot = slot_label(trend_keys(session, tf)[0])
-            description = f"{slot} is non-flat" if slot == reference else f"{slot} aligns with {reference}"
-            yield (session, tf, "trend"), f"{session} {description}"
         for tf in SESSION_TIMEFRAMES[session]:
             left, right = CLOSING_PAIRS[tf]
             yield (session, tf, "volume"), f"{session} {tf} {hm_text(left)} volume > {hm_text(right)} volume"
@@ -1589,7 +1592,7 @@ def read_session_candles(rows, day, day_rows=None, *, session="Latest"):
 
 
 def evaluate_session(rows, previous_day, entry, *, prior_day=None, day_rows=None):
-    """Use two consecutive completed exchange sessions with independent alignment."""
+    """Use the latest 1m/3m clash and cross-session 1m alignment."""
     if prior_day is None:
         dates = [date for date in market_calendar(rows) if date < previous_day]
         prior_day = dates[-1] if dates else None
@@ -1597,10 +1600,12 @@ def evaluate_session(rows, previous_day, entry, *, prior_day=None, day_rows=None
         raise ValueError("The immediately preceding exchange session is required")
     latest = read_session_candles(rows, previous_day, day_rows)
     earlier = read_session_candles(rows, prior_day, session="Earlier")
-    missing, estimated, checks = [], [], {}
-    for session, candles, reference in (
-            ("Latest", latest, latest["3m_1524"]),
-            ("Earlier", earlier, earlier["1m_1528"])):
+    missing, estimated = [], []
+    checks = {
+        ("Latest", "3m", "trend"): opposite_colour(latest["1m_1528"], latest["3m_1524"]),
+        ("Earlier", "1m", "trend"): matches_colour(latest["1m_1528"], earlier["1m_1528"]),
+    }
+    for session, candles in (("Latest", latest), ("Earlier", earlier)):
         for key, bar in candles.items():
             label = f"{session} {slot_label(key)}"
             if not bar:
@@ -1609,14 +1614,12 @@ def evaluate_session(rows, previous_day, entry, *, prior_day=None, day_rows=None
                 estimated.append(label)
         for tf in SESSION_TIMEFRAMES[session]:
             first, final = (candles[key] for key in pair_keys(tf))
-            checks[session, tf, "trend"] = matches_colour(
-                reference, *(candles[key] for key in trend_keys(session, tf)))
             checks[session, tf, "volume"] = (first["volume"] > final["volume"]
                                               if first and final else None)
     cond = not missing and all(checks.values())
     direction = None
     if cond:
-        # The preceding 1m 15:28 and 3m 15:24 necessarily share one colour.
+        # Earlier and latest 1m 15:28 necessarily share one colour.
         side = bar_trend(earlier["1m_1528"])
         direction = "LONG" if side == 1 else "SHORT"
 
@@ -1991,7 +1994,7 @@ def recover_half_minutes(symbol, rows, day, capacity, *, session="Latest"):
 
 
 def partial_failure(rows, result):
-    """Find a verified rejection despite gaps, keeping trend checks within each date."""
+    """Find a conclusive failure despite missing candles; never check final-bar colours."""
     for session, date_key, field in SESSION_FIELDS:
         day, candles = result[date_key], result[field]
         empty = set(rows.attrs.get("zero_minutes", {}).get(day, set()))
@@ -2004,23 +2007,19 @@ def partial_failure(rows, result):
         for key, span in SESSION_WINDOWS[session].items():
             if not candles.get(key) and set(span) <= empty:
                 return f"{day} · {slot_label(key)} has no traded print."
-        # Never compare a colour from one session against the other session.
-        colours = {}
         for tf in SESSION_TIMEFRAMES[session]:
             for key in trend_keys(session, tf):
                 bar = candles.get(key)
-                if not bar:
-                    continue
-                label, colour = slot_label(key), bar_trend(bar)
-                if colour == 0:
-                    return f"{day} · {label} is flat."
-                if -colour in colours:
-                    return f"{day} · {colours[-colour]} and {label} have opposite colours."
-                colours[colour] = label
+                if bar and bar_trend(bar) == 0:
+                    return f"{day} · {slot_label(key)} is flat."
             a, b = pair_keys(tf)
             if (result["checks"][session, tf, "volume"] is False
                     and not (candles[a]["est"] or candles[b]["est"])):
                 return f"{day} · {slot_label(a)} volume must exceed {slot_label(b)} volume."
+    # The two actual trend comparisons are authoritative, even with other bars missing.
+    for key, label in check_labels():
+        if key[-1] == "trend" and result["checks"][key] is False:
+            return f"{label}: failed."
     return ""
 
 
@@ -2245,7 +2244,7 @@ def retry_failed(results):
 
 def session_warning(results):
     """Warn about broad data-quality problems: many symbols missing one of the
-    ten required candles. Returns text or None."""
+    six required candles. Returns text or None."""
 
     if not results:
         return None
@@ -2255,8 +2254,8 @@ def session_warning(results):
 
     if share < SESSION_COMPLETE_SHARE:
         return (
-            f"Only {share:.0%} of scanned symbols have all ten required candles "
-            f"(six on the latest session and four on the preceding session). "
+            f"Only {share:.0%} of scanned symbols have all six required candles "
+            f"(four on the latest session and two on the preceding session). "
             f"The data may be unusually incomplete - treat matches with "
             f"extra caution and verify on a chart."
             + (
@@ -2453,7 +2452,7 @@ def build_funnel(results):
         ("Stocks scanned", len(results)),
         ("Data downloaded", len(got_data)),
         ("Two signal sessions assigned", len(evaluated)),
-        ("All 10 required closing candles present", len(survivors)),
+        ("All 6 required closing candles present", len(survivors)),
     ]
     for key, label in check_labels():
         survivors = [r for r in survivors if r["checks"][key]]
@@ -2463,7 +2462,7 @@ def build_funnel(results):
 
 
 def missing_summary(results):
-    """How many stocks lack each of the ten required candles on the two signal dates.
+    """How many stocks lack each of the six required candles on the two signal dates.
     Returns (per_slot, evaluated_count)."""
 
     evaluated = [r for r in results if "checks" in r]
@@ -2764,11 +2763,16 @@ def timeframe_cell(r, tf):
         if tf not in SESSION_TIMEFRAMES[session]:
             continue
         bars = r[field]
-        rule = "Second-last colour"
+        trend_key = (session, tf, "trend")
+        if trend_key in checks:
+            rule = "Opposes latest 1m" if session == "Latest" else "Aligns with latest 1m"
+            trend_line = f" · {rule} {badge(checks[trend_key])}"
+        else:
+            trend_line = " · Direction reference"
         lines = "<br>".join(candle_text(bars[key], slot_label(key).split()[1])
                             for key in pair_keys(tf))
         groups.append(
-            f"<b>{session}</b> · {rule} {badge(checks[session, tf, 'trend'])}"
+            f"<b>{session}</b>{trend_line}"
             f" · Volume {badge(checks[session, tf, 'volume'])}<br><small>{lines}</small>"
         )
     return "<td>" + "<br><br>".join(groups) + "</td>"
@@ -2907,7 +2911,7 @@ def generate_html_report(results, elapsed, universe_source, run_note=None):
         f'<div class="stat"><b>{value}</b>{label}</div>' for value, label in stats
     )
 
-    direction_text = "Earlier session aligned second-last candles set direction: green LONG, red SHORT, independently of the latest session."
+    direction_text = "The aligned 1m second-last candles on both sessions set direction: green LONG, red SHORT. Latest 3m must be opposite."
 
     history_footnote = f"<b>Historical replay:</b> {esc(HISTORY_NOTE)}<br>" if SEARCH_HISTORY else ""
     document = f"""<!DOCTYPE html>
@@ -2921,7 +2925,7 @@ def generate_html_report(results, elapsed, universe_source, run_note=None):
 <body>
 <div class="container">
 
-<h1>NSE Momentum Scanner · 1m / 3m / 15m · Two-session closing strategy</h1>
+<h1>NSE Momentum Scanner · 1m / 3m · Two-session closing clash</h1>
 
 <div class="subtitle">
 Generated: {esc(scan_time)}<br>
@@ -2955,7 +2959,6 @@ Entry: {esc(fmt_day(entry_day))} at the 09:15 open &nbsp;|&nbsp; Historical exit
 <th>Signal dates</th>
 <th>1m<br><small>15:28 and 15:29</small></th>
 <th>3m<br><small>15:24 and 15:27</small></th>
-<th>15m<br><small>15:00 and 15:15</small></th>
 <th>Result</th>
 <th>Data</th>
 </tr>
@@ -2968,18 +2971,18 @@ Entry: {esc(fmt_day(entry_day))} at the 09:15 open &nbsp;|&nbsp; Historical exit
 
 <div class="footer">
 <b>Rules for the two completed sessions</b><br>
-Latest: 1m 15:28, 3m 15:24 and 15m 15:00 must share one non-flat colour.<br>
-Earlier: only 1m 15:28 and 3m 15:24 must share one non-flat colour.<br>
-The final candles on both dates may be green, red or flat. The two sessions may have different colours.<br>
-Both dates: closing volumes must satisfy 1m 15:28 &gt; 15:29 · 3m 15:24 &gt; 15:27.<br>
-Latest only: 15m 15:00 &gt; 15:15. No earlier 15m rule.<br>
-No morning filter.<br>
+Latest: 1m 15:28 and 3m 15:24 must have opposite non-flat colours.<br>
+Earlier: 1m 15:28 must share the latest 1m 15:28 colour.<br>
+The final candles on both dates may be green, red or flat.<br>
+Both dates: 1m 15:28 volume &gt; 15:29 volume.<br>
+Latest only: 3m 15:24 volume &gt; 15:27 volume.<br>
+No morning, 15m or earlier 3m filter.<br>
 {esc(direction_text)}<br>
 <b>Entry:</b> the 09:15 open on entry day. <b>Exit:</b> {esc(EXIT_TIME_LABEL)}.<br>
 {history_footnote}
 <b>Data notes:</b> NSE minute bars are aggregated on the 09:15 grid using the first open,
 last close and summed volume. <b>{esc(NSE_FEED_NOTE)}</b> Prices are rounded to 2 decimals.
-All ten required candles must be present; all five final candles may be flat. INCOMPLETE means a required candle is missing and the remaining evidence cannot decide the signal.
+All six required candles must be present; all three final candles may be flat. INCOMPLETE means a required candle is missing and the remaining evidence cannot decide the signal.
 NO DATA / ERROR mean NSE had nothing
 for the stock or could not be reached; those stocks are never filled in from another source.
 Each candle is shown as open&rarr;close with its volume so a signal can be checked against
@@ -3207,7 +3210,7 @@ def print_rule_manifest():
     for _, label in check_labels():
         print("  " + label)
     print(f"Required closing candles: {sum(map(len, SESSION_WINDOWS.values()))}")
-    print("Direction: preceding session's aligned second-last 1m and 3m candles")
+    print("Direction: the two sessions' aligned 1m 15:28 candles")
 
 
 def main():
@@ -3233,7 +3236,7 @@ def main():
 
     print()
     print("=" * 70)
-    print("NSE EOD MOMENTUM SCANNER  (1m / 3m / 15m, two-session closing strategy, NSE data only)")
+    print("NSE EOD MOMENTUM SCANNER  (1m / 3m, two-session closing clash, NSE data only)")
     print("=" * 70)
     print_rule_manifest()
 
