@@ -1,5 +1,5 @@
 # =============================================================================
-# NSE DAILY MOMENTUM SCANNER - 1m / 3m / 15m STRATEGY A (SEVEN EXACT PRECEDING GROUPS)
+# NSE DAILY MOMENTUM SCANNER - 1m / 15m STRATEGY A (THREE EXACT PRECEDING GROUPS)
 #                              (NSE DATA ONLY)
 # =============================================================================
 #
@@ -17,12 +17,12 @@
 #
 # =============================================================================
 # STRATEGY A ONLY: latest completed session + exact preceding confirmation group
-# Latest: all six closing candles share a non-flat colour, and each of the
-# three second-last candles has strictly higher volume than its final candle.
-# 1m 15:28 / 15:29; 3m 15:24 / 15:27; 15m 15:00 / 15:15 (start times, IST).
+# Latest: all four closing candles share a non-flat colour, and each of the
+# two second-last candles has strictly higher volume than its final candle.
+# 1m 15:28 / 15:29; 15m 15:00 / 15:15 (start times, IST).
 # Preceding session: a timeframe confirms iff its second-last candle shares the
 # latest aligned colour AND its volume strictly exceeds its own last volume.
-# The preceding final candle's colour is unrestricted. The seven nonempty
+# The preceding final candle's colour is unrestricted. The three nonempty
 # combinations are MUTUALLY EXCLUSIVE. Unknown evidence never becomes failure.
 # If any preceding timeframe verdict is unresolved, exact grouping is unresolved.
 # No morning conditions. Direction follows latest 1m 15:28. No Strategy B.
@@ -88,21 +88,21 @@ MAX_RETRIES = 3
 
 REQUEST_TIMEOUT = 20
 
-# If fewer than this share of scanned symbols have all six required candles,
+# If fewer than this share of scanned symbols have all four required candles,
 # the report shows a "data looks incomplete" warning. Kept low because
 # illiquid stocks often have a no-trade candle.
 SESSION_COMPLETE_SHARE = 0.20
 
 # A short description of the rules, shown at the top of every report and in the
 # console so a result can always be tied to the rule set that produced it.
-SCANNER_REVISION = "2026-12-23-STRATEGY-A-EXACT-GROUPS"
+SCANNER_REVISION = "2026-12-23-STRATEGY-A-1M-15M-EXACT-GROUPS"
 
 STRATEGY_RULES = (
-    "Latest completed session: all six closing candles share one non-flat colour, "
-    "and each second-last volume exceeds its last volume (1m, 3m, 15m). "
+    "Latest completed session: all four closing candles share one non-flat colour, "
+    "and each second-last volume exceeds its last volume (1m, 15m). "
     "Preceding session: each timeframe confirms when its second-last colour matches "
     "latest and its volume exceeds its own last candle. Preceding last colour is irrelevant. "
-    "Exactly one of seven groups; unresolved preceding checks never count as failure. "
+    "Exactly one of three groups; unresolved preceding checks never count as failure. "
     "No morning conditions or volume-only strategy."
 )
 
@@ -163,11 +163,9 @@ NSE_GIVE_UP_AFTER = 40
 
 # Direction follows the latest 1m 15:28; flat fails the common alignment gate.
 GROUP_FRAMES = {
-    "1m": ("1m",), "3m": ("3m",), "15m": ("15m",),
-    "1m_3m": ("1m", "3m"), "1m_15m": ("1m", "15m"), "3m_15m": ("3m", "15m"),
-    "1m_3m_15m": ("1m", "3m", "15m"),
+    "1m": ("1m",), "15m": ("15m",), "1m_15m": ("1m", "15m"),
 }
-STRATEGIES = {key: " + ".join(frames) + (" only" if len(frames) < 3 else " (all three)")
+STRATEGIES = {key: " + ".join(frames) + (" only" if len(frames) == 1 else " (both)")
               for key, frames in GROUP_FRAMES.items()}
 
 
@@ -247,7 +245,7 @@ MIN_EXPECTED_EQ_SYMBOLS = 1800
 
 # Closing windows use the NSE 09:15 grid.
 # Latest: common alignment gate. Earlier: exact confirmation pattern.
-CLOSING_PAIRS = {"1m": (1528, 1529), "3m": (1524, 1527), "15m": (1500, 1515)}
+CLOSING_PAIRS = {"1m": (1528, 1529), "15m": (1500, 1515)}
 SLOTS = [(tf, hm) for tf, pair in CLOSING_PAIRS.items() for hm in pair]
 SLOT_KEYS = [f"{tf}_{hm:04d}" for tf, hm in SLOTS]
 SESSION_FIELDS = (("Latest", "previous_day", "candles"), ("Earlier", "prior_day", "prior_candles"))
@@ -440,7 +438,7 @@ def clean_candle_data(df):
 # It is unofficial and undocumented, so it can change or be blocked.
 #
 # Regular candles are requested at one-minute resolution;
-# 3-minute and 15-minute candles are built from them on the 09:15 grid.
+# 15-minute candles are built from them on the 09:15 grid.
 # Before a scan starts, the day shape is checked on liquid reference stocks
 # (see nse_preflight).
 
@@ -1457,7 +1455,7 @@ def get_run_context():
 
 
 def slot_label(key):
-    """'3m_1524' -> '3m 15:24' (used in missing notes)."""
+    """'15m_1500' -> '15m 15:00' (used in missing notes)."""
 
     tf, hm = key.split("_")
 
@@ -1466,7 +1464,7 @@ def slot_label(key):
 
 def window_minutes(start_hm, minutes):
     """Start times of the 1-minute candles inside the candle that starts at
-    start_hm, e.g. (1524, 3) -> [1524, 1525, 1526]."""
+    start_hm, e.g. (1500, 15) -> [1500, ..., 1514]."""
 
     start = (start_hm // 100) * 60 + start_hm % 100
 
@@ -1517,7 +1515,7 @@ def check_labels(mode=None):
         yield ("Latest", tf, "volume"), f"Latest {tf} {hm_text(left)} volume > {hm_text(right)} volume"
     for tf, (left, right) in CLOSING_PAIRS.items():
         yield ("Latest", tf, "trend"), f"Latest {tf} {hm_text(left)} and {hm_text(right)} share one non-flat colour"
-    yield ("Latest", "all", "trend"), "Latest 1m 15:28, 3m 15:24 and 15m 15:00 share one non-flat colour"
+    yield ("Latest", "all", "trend"), "Latest 1m 15:28 and 15m 15:00 share one non-flat colour"
     for tf, (left, right) in CLOSING_PAIRS.items():
         yield ("Earlier", tf, "volume"), f"Preceding {tf} {hm_text(left)} volume > {hm_text(right)} volume"
         yield ("Earlier", tf, "trend"), f"Preceding {tf} {hm_text(left)} matches latest {tf} {hm_text(left)} colour"
@@ -1611,7 +1609,7 @@ def evaluate_session(rows, previous_day, entry, *, prior_day=None, day_rows=None
             if (not bars[a] and no_print(day, a, session)) or (not bars[b] and no_print(day, b, session)):
                 checks[session, tf, "volume"] = False
     checks["Latest", "all", "trend"] = matches_colour(
-        candles["1m_1528"], candles["3m_1524"], candles["15m_1500"])
+        candles["1m_1528"], candles["15m_1500"])
     latest = and3(v for k,v in checks.items() if k[0] == "Latest")
     prior_verdicts = {tf: and3((checks["Earlier",tf,"volume"], checks["Earlier",tf,"trend"])) for tf in CLOSING_PAIRS}
     confirmed = tuple(tf for tf, v in prior_verdicts.items() if v is True)
@@ -2141,7 +2139,7 @@ def scan_all_symbols(symbols):
             if result.get("status") == "PASS":
                 print(
                     f"[{completed}/{total}] {symbol:<15} "
-                    f"{result.get('direction')} · {STRATEGIES[result['group']]}"
+                    f"{result.get('direction')} Â· {STRATEGIES[result['group']]}"
                 )
             elif completed % 10 == 0 or completed == total:
                 print(f"Progress: {completed}/{total}")
@@ -2230,7 +2228,7 @@ def retry_failed(results):
 
 def session_warning(results):
     """Warn about broad data-quality problems: many symbols missing one of the
-    six required candles. Returns text or None."""
+    four required candles. Returns text or None."""
 
     if not results:
         return None
@@ -2240,8 +2238,8 @@ def session_warning(results):
 
     if share < SESSION_COMPLETE_SHARE:
         return (
-            f"Only {share:.0%} of scanned symbols have all six required candles "
-            f"(all six on the latest session). "
+            f"Only {share:.0%} of scanned symbols have all four required candles "
+            f"(all four on the latest session). "
             f"The data may be unusually incomplete - treat matches with "
             f"extra caution and verify on a chart."
             + (
@@ -2392,7 +2390,7 @@ small { color: #777; font-size: 10px; }
 
 
 def candle_text(candle, label):
-    """'15:24 Up (100.00->101.00) vol 1,234' for the report; numbers only."""
+    """'15:00 Up (100.00->101.00) vol 1,234' for the report; numbers only."""
 
     if candle is None:
         return f"{label} missing"
@@ -2420,7 +2418,7 @@ def build_funnel(results):
     evaluated = [r for r in results if "checks" in r]
     survivors = [r for r in evaluated if not r.get("latest_missing")]
     stages = [("Stocks scanned",len(results)),("NSE data evaluated",len(evaluated)),
-              ("All six latest candles present",len(survivors))]
+              ("All four latest candles present",len(survivors))]
     for key,label in check_labels():
         if key[0] == "Earlier":
             break
@@ -2478,7 +2476,7 @@ def historical_frequency(results, mode):
         lines += [
             f"Observed matches per session: {observed/len(days):.2f}. "
             f"Days with any match: {sum(counts[d]>0 for d in days)}/{len(days)}.",
-            "Daily counts: " + " · ".join(f"{day}: {counts[day]}" for day in days),
+            "Daily counts: " + " Â· ".join(f"{day}: {counts[day]}" for day in days),
         ]
     if coverage < eligible:
         lines.append("Frequency is a lower bound on observed matches, not proof of no signal on missing data.")
@@ -2498,7 +2496,7 @@ def history_html(results, mode):
 
     if not items:
         return (
-            f'<div class="match-box"><h2>Historical signals · {esc(STRATEGIES[mode])}</h2>'
+            f'<div class="match-box"><h2>Historical signals Â· {esc(STRATEGIES[mode])}</h2>'
             '<div class="none">No confirmed historical signal. Win rate unavailable.</div>'
             + frequency_html + f'<p class="none">{esc(HISTORY_NOTE)}</p></div>'
         )
@@ -2574,7 +2572,7 @@ def history_html(results, mode):
         )
 
     return (
-        f'<div class="match-box"><h2>Historical signals · {esc(STRATEGIES[mode])}</h2>'
+        f'<div class="match-box"><h2>Historical signals Â· {esc(STRATEGIES[mode])}</h2>'
         f'<p class="none">{esc(HISTORY_NOTE)}</p>'
         + frequency_html + "<p>" + "<br>".join(esc(line) for line in exit_comparison(items)) + "</p>"
         + f'<div class="stats">{tiles}</div>'
@@ -2624,14 +2622,14 @@ def group_performance_table(results):
         if SEARCH_HISTORY:
             past=history_signals(results,key)
             paired=[x for x in past if all(x["exit_outcomes"][t]["state"] in ("WIN","LOSS","FLAT") for t in EXIT_TIMES)]
-            cells=[f"<td>{len(past)}</td>",f"<td>{len(past)/len(days):.2f}</td>" if days else "<td>—</td>",f"<td>{len(paired)}</td>"]
+            cells=[f"<td>{len(past)}</td>",f"<td>{len(past)/len(days):.2f}</td>" if days else "<td>â€”</td>",f"<td>{len(paired)}</td>"]
             for label in EXIT_TIMES:
                 if paired:
                     ret=[x["exit_outcomes"][label]["trade_pct"] for x in paired]
                     wins=sum(r>0 for r in ret)
-                    cells.append(f"<td>{100*wins/len(ret):.1f}%<br><small>{wins}/{len(ret)} wins · mean {statistics.mean(ret):+.3f}%</small></td>")
+                    cells.append(f"<td>{100*wins/len(ret):.1f}%<br><small>{wins}/{len(ret)} wins Â· mean {statistics.mean(ret):+.3f}%</small></td>")
                 else:
-                    cells.append("<td>—</td>")
+                    cells.append("<td>â€”</td>")
             current+="".join(cells)
         rows.append("<tr>"+current+"</tr>")
     columns="<th>Exact preceding confirmation</th><th>Current matches</th><th>Long / short</th>"
@@ -2655,10 +2653,10 @@ def generate_html_report(results, elapsed, universe_source, run_note=None):
                            f'{esc(s["direction"])}</span><b>{esc(s["symbol"])}</b>'
                            + (' <span class="tag warn">volume estimated</span>' if s['vol_estimated'] else '')
                            + '</div>' for s in members)
-        detail = (f'<details><summary>Historical results — {esc(title)}</summary>'
+        detail = (f'<details><summary>Historical results â€” {esc(title)}</summary>'
                   +history_html(results,group)+'</details>') if SEARCH_HISTORY else ""
-        groups.append(f'<section class="match-box" id="group-{group}"><h2>{esc(title)} · {len(members)}</h2>'
-                      f'<p>{sum(s["direction"]=="LONG" for s in members)} LONG · '
+        groups.append(f'<section class="match-box" id="group-{group}"><h2>{esc(title)} Â· {len(members)}</h2>'
+                      f'<p>{sum(s["direction"]=="LONG" for s in members)} LONG Â· '
                       f'{sum(s["direction"]=="SHORT" for s in members)} SHORT</p>'
                       f'<div class="matches">{listings or "<p class=none>No confirmed matches.</p>"}</div>'
                       f'{detail}</section>')
@@ -2668,21 +2666,21 @@ def generate_html_report(results, elapsed, universe_source, run_note=None):
     notices = "".join(f'<div class="warn">{esc(x)}</div>' for x in (run_note,warning) if x)
     document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NSE Strategy A — 7 exact groups</title><style>{CSS}
+<title>NSE Strategy A â€” 3 exact groups</title><style>{CSS}
 body{{padding:12px;background:#f1f5f9}}h1{{font-size:24px}}h2{{font-size:18px}}
 details{{margin:12px 0}}summary{{cursor:pointer;font-weight:bold;padding:8px}}
 .stat{{padding:10px}}.stat b{{font-size:20px}} th{{min-width:96px}} a{{color:#1d4ed8}}
 </style></head><body><main class="container">
-<h1>NSE Strategy A · seven exact groups</h1><div class="subtitle">Latest: {esc(signal_day)} · Preceding: {esc(preceding)}<br>
+<h1>NSE Strategy A Â· three exact groups</h1><div class="subtitle">Latest: {esc(signal_day)} Â· Preceding: {esc(preceding)}<br>
 Expected entry: {esc(entry)} 09:15 IST (next weekday estimate; exchange holidays not modelled).<br>
-{esc(universe_source)} · {len(results)} scanned · {len(signals)} unique signals · {elapsed:.1f}s</div>
+{esc(universe_source)} Â· {len(results)} scanned Â· {len(signals)} unique signals Â· {elapsed:.1f}s</div>
 {notices}
 <div class="note">{esc(STRATEGY_RULES)}<br>{esc(NSE_FEED_NOTE)}</div>
 {group_performance_table(results)}
 {''.join(groups)}
 {funnel_html(results)}<div class="note">{health}</div>
 <details class="match-box"><summary>Full stock candle audit</summary><div class="table-wrap"><table><thead><tr><th>Stock</th><th>Side</th><th>Exact group / verdict</th>
-<th>1m</th><th>3m</th><th>15m</th><th>Notes</th></tr></thead><tbody>{body}</tbody></table></div></details>
+<th>1m</th><th>15m</th><th>Notes</th></tr></thead><tbody>{body}</tbody></table></div></details>
 <div class="footer">Revision {esc(SCANNER_REVISION)}. NSE chart candles only. Historical results are indicative.</div>
 </main></body></html>"""
     with open("index.html","w",encoding="utf-8") as f:
