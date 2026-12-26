@@ -1,5 +1,5 @@
 # =============================================================================
-# NSE DAILY MOMENTUM SCANNER - 1m / 3m / 15m (WITH AND WITHOUT MORNING)
+# NSE DAILY MOMENTUM SCANNER - PRECEDING 5m / LATEST 15m
 #                              (NSE DATA ONLY)
 # =============================================================================
 #
@@ -16,18 +16,15 @@
 # Output: index.html (a plain dashboard)
 #
 # =============================================================================
-# TWO CLOSING STRATEGY VERSIONS + PRECEDING 1m DIRECTION
-# Both: all six closing candles share one non-flat colour. On each timeframe,
-# the second-last candle has strictly higher volume than the last.
-# 1m 15:28 / 15:29; 3m 15:24 / 15:27; 15m 15:00 / 15:15 (start times, IST).
-# Closing only: morning candles do not affect qualification.
-# With morning: additionally require each of the three 09:15 candles to
-# share the six closing candles' direction. This is a subset, not a new signal.
-# Preceding exchange session: 1m 15:28 volume > 15:29 volume; 15:28 must
-# be non-flat. Direction follows preceding 15:28, regardless of whether it
-# aligns or clashes with the latest closing colour. Final colour unrestricted.
-# Daily scan by default. --history enables up to 30 calendar days of replay.
-# --rules prints the actual rules without making a network request.
+# ONLY THREE CONDITIONS (all mandatory):
+# Preceding exchange session: 5m 15:20 volume strictly > 5m 15:25 volume.
+# Latest completed exchange session: 15m 15:00 volume strictly > 15m 15:15 volume.
+# Preceding 5m 15:20 colour must match latest 15m 15:00 colour (non-flat).
+# Neither final candle's colour matters. No other timeframes or morning rules.
+# Trade direction follows the aligned colour. Green LONG; red SHORT.
+# Times are candle START times, IST. Daily scan + one historical signal per
+# stock by default, newest confirmed signal in up to 30 calendar days.
+# --scan-only skips replay; --rules shows rules.
 
 
 # =============================================================================
@@ -71,6 +68,7 @@ from concurrent.futures import ThreadPoolExecutor, as_completed, wait, FIRST_COM
 from io import BytesIO, StringIO, TextIOWrapper
 
 import pandas as pd
+import numpy as np
 import requests
 
 warnings.filterwarnings("ignore")
@@ -94,23 +92,21 @@ USE_VERIFIED_DATED_TOKEN = True
 # Progress is shown even when individual network requests take a long time.
 PROGRESS_HEARTBEAT_SECONDS = 30
 
-# If fewer than this share of scanned symbols have all six required closing candles,
+# If fewer than this share of scanned symbols have all four required closing candles,
 # the report shows a "data looks incomplete" warning. Kept low because
 # illiquid stocks often have a no-trade candle.
 SESSION_COMPLETE_SHARE = 0.20
 
 # A short description of the rules, shown at the top of every report and in the
 # console so a result can always be tied to the rule set that produced it.
-SCANNER_REVISION = "2026-12-24-1M-3M-15M-PRECEDING-DIRECTION"
+SCANNER_REVISION = "2026-12-26-PRECEDING-5M-LATEST-15M-FAST-BACKTEST"
 
 STRATEGY_RULES = (
-    "Latest session: all six 1m, 3m and 15m closing candles share one non-flat colour; "
-    "each second-last volume strictly exceeds its last volume. "
-    "Preceding exchange session: 1m 15:28 volume > 15:29 volume; 15:28 must have a non-flat colour. "
-    "Trade direction follows preceding 15:28. Its final candle colour is unrestricted. "
-    "Latest and preceding colours may align or oppose. Closing-only ignores morning; "
-    "with-morning requires all three latest 09:15 candles to match the latest closing colour. "
-    "With-morning is a subset of closing-only."
+    "Preceding exchange session: 5m 15:20 volume strictly exceeds 5m 15:25 volume. "
+    "Latest completed session: 15m 15:00 volume strictly exceeds 15m 15:15 volume. "
+    "The two second-last candles (preceding 5m 15:20 and latest 15m 15:00) "
+    "must share one non-flat colour. Last candle colours are unrestricted. "
+    "Trade direction follows the common colour. No morning, 1m or 3m signal conditions."
 )
 
 
@@ -118,7 +114,7 @@ NSE_FEED_NOTE = (
     "All candles use NSE minute data. Native gaps require verified no-trade evidence or verified "
     "NSE half-minute recovery, otherwise the affected rule remains unresolved. "
     "NSE closing-volume estimates are labelled and used; an incomplete candle is never invented. "
-    "Missing morning candles cannot stop a closing-only match."
+    "Only the four specified aggregate candles are required for the signal."
 )
 
 
@@ -173,11 +169,8 @@ NSE_MAX_COOLDOWNS = 4
 # (it is not working from this network / the API changed).
 NSE_GIVE_UP_AFTER = 40
 
-# Direction follows the preceding 1m 15:28 colour.
-STRATEGIES = {
-    "closing": "Closing only (no morning condition)",
-    "morning": "Closing + all three morning candles aligned",
-}
+# Direction follows the common second-last candle colour.
+STRATEGIES = {"closing": "Preceding 5m + latest 15m"}
 
 
 # Exit time shown in the report.
@@ -199,8 +192,9 @@ DATA_READY_BUFFER_MINUTES = 20
 # HISTORICAL SIGNALS / BACKTEST
 # =============================================================================
 
-# Daily runs fetch the latest and immediately preceding exchange sessions. Use --history for replay.
-SEARCH_HISTORY = False
+# Daily scan and historical replay share one NSE download per stock by default.
+# --scan-only requests only the two signal sessions.
+SEARCH_HISTORY = True
 
 # Calendar days of 1-minute history requested from NSE when SEARCH_HISTORY is
 # on. NSE keeps about 30 (about 20 sessions). A bigger window means a larger
@@ -210,7 +204,7 @@ HISTORY_LOOKBACK_DAYS = 30
 # Stop searching a stock after this many past signals (newest first). 1 = the
 # most recent past signal only. None = every signal in the window (a fuller
 # backtest).
-HISTORY_MAX_SIGNALS_PER_STOCK = None
+HISTORY_MAX_SIGNALS_PER_STOCK = 1
 
 # Historical replays require the exact open at 09:15 and at each exit.
 EXIT_PRICE = "open"
@@ -220,11 +214,13 @@ HISTORY_CSV_FILE = "historical_signals.csv"
 
 # Shown with the backtest results.
 HISTORY_NOTE = (
-    "With-morning is a subset of closing-only: do not add the two signal counts. "
-    "Exact 09:15 and exit opens only. "
+    "At most one recent historical signal per stock (latest confirmed match, newest first). "
+    "The search stops at that match even if its entry/exit prices are unavailable. "
+    "An unresolved newer session is not a confirmed nonmatch. This is not an all-signals backtest. "
+    "Exact next-session 09:15 and exit opens only. "
     f"Net returns include a {ROUND_TRIP_COST_PCT:.2f}% round-trip allowance. "
-     "Four exits and both direction rules are compared on the same fully priced trades within each strategy. "
-    "Movement means absolute entry-to-exit price change, not an intraday target hit. "
+    "Four exits are compared on the same fully priced trades. "
+    "Movement means absolute entry-to-exit price change, not a target hit. "
     "Missing data is not a loss."
 )
 
@@ -258,15 +254,11 @@ MIN_EXPECTED_EQ_SYMBOLS = 1800
 # =============================================================================
 
 # All required windows use the NSE 09:15 grid.
-CLOSING_PAIRS = {"1m": (1528, 1529), "3m": (1524, 1527), "15m": (1500, 1515)}
-CLOSING_SLOTS = [(tf, hm) for tf, pair in CLOSING_PAIRS.items() for hm in pair]
-MORNING_SLOTS = [(tf, 915) for tf in CLOSING_PAIRS]
-SLOTS = CLOSING_SLOTS + MORNING_SLOTS
+CLOSING_PAIRS = {"15m": (1500, 1515), "5m": (1520, 1525)}
+SLOTS = [(tf, hm) for tf, pair in CLOSING_PAIRS.items() for hm in pair]
 SLOT_KEYS = [f"{tf}_{hm:04d}" for tf, hm in SLOTS]
-CLOSING_KEYS = tuple(f"{tf}_{hm:04d}" for tf, hm in CLOSING_SLOTS)
-MORNING_KEYS = tuple(f"{tf}_{hm:04d}" for tf, hm in MORNING_SLOTS)
 SESSION_FIELDS = (("Latest", "previous_day", "candles"), ("Preceding", "prior_day", "prior_candles"))
-SESSION_TIMEFRAMES = {"Latest": tuple(CLOSING_PAIRS), "Preceding": ("1m",)}
+SESSION_TIMEFRAMES = {"Latest": ("15m",), "Preceding": ("5m",)}
 
 
 # =============================================================================
@@ -387,14 +379,13 @@ def clean_candle_data(df):
     out = out[out["hm"].between(915, 1529)]
 
     # Keep evidence of genuine zero prints distinct from rejected prices or volume estimates.
-    observed = {}
-    zero = {}
-    for day, group in out.groupby("date"):
-        observed[day] = set(group["hm"])
-        flat_zero = (group["volume"].eq(0) & ~group["est"] & group["open"].gt(0)
-                     & group["open"].eq(group["close"]) & group["open"].eq(group["high"])
-                     & group["open"].eq(group["low"]))
-        zero[day] = set(group.loc[flat_zero, "hm"])
+    observed = {day:set(group["hm"]) for day,group in out.groupby("date",sort=False)}
+    flat_zero = (out["volume"].eq(0) & ~out["est"] & out["open"].gt(0)
+                 & out["open"].eq(out["close"]) & out["open"].eq(out["high"])
+                 & out["open"].eq(out["low"]))
+    zero = {day:set() for day in observed}
+    for day, group in out.loc[flat_zero, ["date","hm"]].groupby("date",sort=False):
+        zero[day] = set(group["hm"])
     out = out.dropna(subset=["open", "high", "low", "close", "volume"])
 
     # NSE ticks are 0.01 or larger, so 2 decimals keep every real price and
@@ -893,44 +884,49 @@ def load_daily_volumes(day):
 
 
 def nse_fix_day_total(frame, symbol=None):
-    """Retain genuine minute volumes. Only the closing minutes can contain a day-total print."""
-    frame = frame.reset_index(drop=True)
-    ledger = {}
-    for date, index in frame.groupby(frame["minute"].dt.date).groups.items():
-        day = date.isoformat()
-        bars = frame.loc[index]
-        qty = bars["Volume"]
-        total = official_quantity(symbol, day)
-        valid = qty.notna().all() and qty.ge(0).all() and qty.mod(1).eq(0).all()
-        reported = int(qty.sum()) if valid else None
-        if total is not None and reported is not None:
-            ledger[day] = (reported, total)
-            if reported == total:
-                continue
+    """Retain the original day-total correction and proof ledger, with compact array operations."""
+    frame=frame.reset_index(drop=True)
+    ledger={}
+    qty=frame["Volume"].to_numpy(copy=False)
+    hm=(frame["minute"].dt.hour*100+frame["minute"].dt.minute).to_numpy()
+    groups=frame.groupby(frame["minute"].dt.date,sort=False).indices
+    corrections=[]
+    for date,index in groups.items():
+        day=date.isoformat()
+        total=official_quantity(symbol,day)
+        q=qty[index]
+        valid=np.isfinite(q).all() and (q>=0).all() and (q%1==0).all()
         if not valid:
             continue
-        hm = bars["minute"].dt.hour * 100 + bars["minute"].dt.minute
-        regular = qty[hm < 1530]
-        if len(regular) < 3:
+        reported=int(q.sum())
+        if total is not None:
+            ledger[day]=(reported,total)
+            if reported==total:
+                continue
+        regular=index[hm[index]<1530]
+        if len(regular)<3:
             continue
-        peak = regular.idxmax()
-        if hm[peak] not in (1528, 1529):
+        rv=qty[regular]
+        peak_offset=int(np.argmax(rv))
+        peak=int(regular[peak_offset])
+        if hm[peak] not in (1528,1529):
             continue
-        volume = regular[peak]
-        others = regular.drop(peak)
-        if total is not None and volume == total:
-            remainder = total - (reported - int(volume))
-        elif (total is None or reported > total) and (
-                volume >= 0.5 * others.sum() and volume > 3 * others.max()):
-            # A suspicious value of unknown origin cannot confirm a traded minute.
-            # Mark it unavailable, keeping it distinct from an explicit zero print.
-            remainder = float("nan")
+        volume=rv[peak_offset]
+        others=np.delete(rv,peak_offset)
+        if total is not None and volume==total:
+            remainder=total-(reported-int(volume))
+        elif (total is None or reported>total) and (
+                volume>=0.5*others.sum() and volume>3*others.max()):
+            remainder=float("nan")
         else:
             continue
-        if remainder < 0:
-            remainder = float("nan")
-        frame.loc[peak, ["Volume", "Estimated"]] = [remainder, True]
-    frame.attrs["volume_ledger"] = ledger
+        if remainder<0:
+            remainder=float("nan")
+        corrections.append((peak,remainder))
+    # Do not modify the source array while determining original quantities.
+    for peak,remainder in corrections:
+        frame.loc[peak,["Volume","Estimated"]]=[remainder,True]
+    frame.attrs["volume_ledger"]=ledger
     return frame
 
 
@@ -1148,8 +1144,9 @@ def nse_raw_minutes(symbol, shift):
     # In daily mode request the two required exchange sessions.
     # Replay requests the full configured range.
     day = _nse_calibration.get("verified_day")
-    if day and not SEARCH_HISTORY:
-        first_day = int(pd.Timestamp(_nse_calibration.get("prior_day") or day, tz="UTC").timestamp())
+    if day:
+        if not SEARCH_HISTORY:
+            first_day = int(pd.Timestamp(_nse_calibration.get("prior_day") or day, tz="UTC").timestamp())
         now_shifted = min(now_shifted, int(pd.Timestamp(day, tz="UTC").timestamp()) + 86399)
     data = chart_bars(symbol, 60, first_day, now_shifted)
     frame = nse_candles_to_frame(data, shift, symbol)
@@ -1547,8 +1544,7 @@ def window_minutes(start_hm, minutes):
 WINDOWS = {f"{tf}_{hm:04d}": tuple(window_minutes(hm, int(tf[:-1]))) for tf, hm in SLOTS}
 REQUIRED_MINUTES = frozenset(hm for span in WINDOWS.values() for hm in span)
 SESSION_WINDOWS = {
-    session: {key: span for key, span in WINDOWS.items() if key.split("_")[0] in frames
-              and (session == "Latest" or key in ("1m_1528","1m_1529"))}
+    session: {key: span for key, span in WINDOWS.items() if key.split("_")[0] in frames}
     for session, frames in SESSION_TIMEFRAMES.items()
 }
 SESSION_REQUIRED_MINUTES = {
@@ -1575,15 +1571,9 @@ def matches_colour(reference, *bars):
 
 
 def check_labels(mode=None):
-    for tf, (left, right) in CLOSING_PAIRS.items():
-        yield ("Latest", tf, "volume"), f"{tf} {hm_text(left)} volume > {hm_text(right)} volume"
-        yield ("Latest", tf, "trend"), f"{tf} {hm_text(left)} and {hm_text(right)} same non-flat colour"
-    yield ("Latest", "all", "trend"), "1m 15:28, 3m 15:24 and 15m 15:00 same non-flat colour"
-    yield ("Preceding","1m","volume"), "Preceding 1m 15:28 volume > 15:29 volume"
-    yield ("Preceding","1m","trend"), "Preceding 1m 15:28 non-flat (trade direction)"
-    if mode != "closing":
-        for tf in CLOSING_PAIRS:
-            yield ("Morning", tf, "trend"), f"{tf} 09:15 matches the closing colour"
+    yield ("Preceding", "5m", "volume"), "Preceding 5m 15:20 volume > 15:25 volume"
+    yield ("Latest", "15m", "volume"), "Latest 15m 15:00 volume > 15:15 volume"
+    yield ("Both", "alignment", "trend"), "Preceding 5m 15:20 and latest 15m 15:00 share one non-flat colour"
 
 
 def mode_status(r, mode):
@@ -1605,105 +1595,95 @@ def evaluate_rows(rows):
     return evaluate_session(rows, day, get_run_context()["entry"], prior_day=_nse_calibration.get("prior_day"))
 
 
-def read_session_candles(rows, day, day_rows=None, *, session="Latest"):
+def minute_tapes(rows):
+    """One pass over the last 30 minutes per date; full-day rows stay available for exits."""
+    view=plain_rows(rows)
+    selected=view.loc[view["hm"].isin(REQUIRED_MINUTES)]
+    tapes={}
+    for row in selected.itertuples(index=False):
+        tapes.setdefault(row.date,{})[int(row.hm)]=row
+    return tapes
+
+
+def read_session_candles(rows, day, day_rows=None, *, session="Latest", tape=None):
     """Build only the closing bars required for this session role."""
-    if day_rows is None:
-        tape_view = plain_rows(rows)
-        day_rows = tape_view.loc[tape_view["date"].eq(day)]
-    else:
-        day_rows = plain_rows(day_rows)
-    selected = day_rows.loc[day_rows["hm"].isin(SESSION_REQUIRED_MINUTES[session])]
-    tape = {int(row.hm): row for row in selected.itertuples(index=False)}
-    observed = rows.attrs.get("observed", {}).get(day, set())
-    zeros = rows.attrs.get("zero_minutes", {}).get(day, set())
-    ledger = rows.attrs.get("volume_ledger", {}).get(day)
-    reconciled = ledger is not None and ledger[0] == ledger[1]
-    rejected = set(observed) - set(tape) - set(zeros)
-    known = set(tape) | set(zeros)
-    candles = {}
-    for key, span in SESSION_WINDOWS[session].items():
-        # Verified no-trade minutes can be absent within an aggregate. A window
-        # with no traded print never becomes a candle. Corrupt rows always block.
-        trades = [tape[hm] for hm in span if hm in tape]
-        if (not trades or rejected.intersection(span)
-                or (not reconciled and any(hm not in known for hm in span))):
-            candles[key] = None
+    if tape is None:
+        tape_view=plain_rows(rows) if day_rows is None else plain_rows(day_rows)
+        selected=tape_view.loc[tape_view["date"].eq(day)&tape_view["hm"].isin(SESSION_REQUIRED_MINUTES[session])]
+        tape={int(row.hm):row for row in selected.itertuples(index=False)}
+    observed=rows.attrs.get("observed",{}).get(day,set())
+    zeros=rows.attrs.get("zero_minutes",{}).get(day,set())
+    ledger=rows.attrs.get("volume_ledger",{}).get(day)
+    reconciled=ledger is not None and ledger[0]==ledger[1]
+    # Restrict set operations to the small candle spans, not hundreds of irrelevant minutes.
+    candles={}
+    for key,span in SESSION_WINDOWS[session].items():
+        trades=[tape[hm] for hm in span if hm in tape]
+        rejected=any(hm in observed and hm not in tape and hm not in zeros for hm in span)
+        if (not trades or rejected or
+                (not reconciled and any(hm not in tape and hm not in zeros for hm in span))):
+            candles[key]=None
             continue
-        candles[key] = {
-            "open": float(trades[0].open), "close": float(trades[-1].close),
-            "volume": int(round(sum(t.volume for t in trades))),
-            "est": any(bool(getattr(t, "est", False)) for t in trades),
+        candles[key]={
+            "open":float(trades[0].open),"close":float(trades[-1].close),
+            "volume":int(round(sum(t.volume for t in trades))),
+            "est":any(bool(getattr(t,"est",False)) for t in trades),
         }
     return candles
 
 
-def evaluate_session(rows, previous_day, entry, *, day_rows=None, prior_day=None, prior_rows=None):
-    """The morning filter never changes the closing-only verdict."""
-    candles = read_session_candles(rows, previous_day, day_rows)
-    prior = read_session_candles(rows, prior_day, prior_rows, session="Preceding")
-    checks = {}
+def evaluate_session(rows, previous_day, entry, *, day_rows=None, prior_day=None, prior_rows=None, tapes=None):
+    """Exactly three conditions; never substitute an older stock-specific session."""
+    latest_tape=tapes.get(previous_day,{}) if tapes is not None else None
+    prior_tape=tapes.get(prior_day,{}) if tapes is not None else None
+    candles=read_session_candles(rows,previous_day,day_rows,session="Latest",tape=latest_tape)
+    prior=read_session_candles(rows,prior_day,prior_rows,session="Preceding",tape=prior_tape)
+    checks={}
 
-    def and3(values):
-        values = tuple(values)
-        return False if any(v is False for v in values) else None if any(v is None for v in values) else True
+    def volume_check(day, bars, tf, day_view, minute_tape):
+        a,b=pair_keys(tf)
+        first,final=bars[a],bars[b]
+        if first and final:
+            return first["volume"] > final["volume"]
+        if not day:
+            return None
+        if minute_tape is not None:
+            native=minute_tape.keys()
+        else:
+            tape=plain_rows(rows) if day_view is None else plain_rows(day_view)
+            native=set(tape.loc[tape["date"].eq(day),"hm"])
+        native=set(native)
+        observed=set(rows.attrs.get("observed",{}).get(day,set()))
+        zeros=set(rows.attrs.get("zero_minutes",{}).get(day,set()))-native
+        ledger=rows.attrs.get("volume_ledger",{}).get(day)
+        for k in (a,b):
+            if bars[k]:
+                continue
+            span=set(WINDOWS[k])
+            known_zero=zeros | (span-observed-native if ledger is not None and ledger[0]==ledger[1] else set())
+            if span <= known_zero:
+                return False
+        return None
 
-    tape_view = plain_rows(rows) if day_rows is None else plain_rows(day_rows)
-    native = set(tape_view.loc[tape_view["date"].eq(previous_day), "hm"])
-    observed = set(rows.attrs.get("observed", {}).get(previous_day, set()))
-    zeros = set(rows.attrs.get("zero_minutes", {}).get(previous_day, set())) - native
-    ledger = rows.attrs.get("volume_ledger", {}).get(previous_day)
-
-    def no_print(key):
-        span = set(WINDOWS[key])
-        known_zero = zeros | (span - observed - native if ledger is not None and ledger[0] == ledger[1] else set())
-        return span <= known_zero
-
-    reference = candles["1m_1528"]
-    for tf in CLOSING_PAIRS:
-        a,b = pair_keys(tf)
-        first,final = candles[a],candles[b]
-        checks["Latest",tf,"volume"] = first["volume"] > final["volume"] if first and final else None
-        if (not first and no_print(a)) or (not final and no_print(b)):
-            checks["Latest",tf,"volume"] = False
-        checks["Latest",tf,"trend"] = matches_colour(first, final)
-    checks["Latest","all","trend"] = matches_colour(reference, candles["3m_1524"], candles["15m_1500"])
-    latest = and3(v for k,v in checks.items() if k[0] == "Latest")
-    prior_first,prior_final=prior["1m_1528"],prior["1m_1529"]
-    pvol=prior_first["volume"] > prior_final["volume"] if prior_first and prior_final else None
-    pcolor=bar_trend(prior_first)!=0 if prior_first else None
-    pview=plain_rows(rows) if prior_rows is None else plain_rows(prior_rows)
-    pnative=set(pview.loc[pview["date"].eq(prior_day),"hm"])
-    pobserved=set(rows.attrs.get("observed",{}).get(prior_day,set()))
-    pzeros=set(rows.attrs.get("zero_minutes",{}).get(prior_day,set()))-pnative
-    pledger=rows.attrs.get("volume_ledger",{}).get(prior_day)
-    if prior_day and pledger is not None and pledger[0]==pledger[1]:
-        pzeros.update({1528,1529}-pobserved-pnative)
-    if prior_day and (1528 in pzeros or 1529 in pzeros):
-        pvol=False
-    checks["Preceding","1m","volume"]=pvol
-    checks["Preceding","1m","trend"]=pcolor
-    closing=and3([latest,pvol,pcolor])
-    latest_direction=trade_direction(reference) if latest is True else None
-    preceding_direction=trade_direction(prior_first) if pcolor is True else None
-    relation=("ALIGNED" if preceding_direction==latest_direction else "OPPOSITE") if closing is True else None
-    for tf in CLOSING_PAIRS:
-        key=f"{tf}_0915"
-        checks["Morning",tf,"trend"] = False if not candles[key] and no_print(key) else matches_colour(reference, candles[key])
-    morning=and3([closing, *(v for k,v in checks.items() if k[0]=="Morning")])
-    verdict=lambda x: "PASS" if x is True else "FAIL" if x is False else "INCOMPLETE"
+    checks["Preceding","5m","volume"]=volume_check(prior_day,prior,"5m",prior_rows,prior_tape)
+    checks["Latest","15m","volume"]=volume_check(previous_day,candles,"15m",day_rows,latest_tape)
+    left,right=prior["5m_1520"],candles["15m_1500"]
+    # A known flat second-last candle alone rules out alignment. Unknown
+    # evidence otherwise stays unknown until repaired.
+    if (left and bar_trend(left)==0) or (right and bar_trend(right)==0):
+        alignment=False
+    else:
+        alignment=matches_colour(left,right)
+    checks["Both","alignment","trend"]=alignment
+    status="FAIL" if any(v is False for v in checks.values()) else "INCOMPLETE" if any(v is None for v in checks.values()) else "PASS"
     missing=["Latest "+slot_label(k) for k,bar in candles.items() if not bar]+["Preceding "+slot_label(k) for k,bar in prior.items() if not bar]
-    latest_missing=[slot_label(k) for k in CLOSING_KEYS if not candles[k]]
     estimated=["Latest "+slot_label(k) for k,bar in candles.items() if bar and bar["est"]]+["Preceding "+slot_label(k) for k,bar in prior.items() if bar and bar["est"]]
     return {
-        "status": verdict(closing),
-        "latest_status": verdict(latest),
-        "group_statuses": {"closing": verdict(closing), "morning": verdict(morning)},
-        "date": previous_day, "previous_day": previous_day, "prior_day": prior_day, "entry_day": entry,
-        "direction": preceding_direction if closing is True else None,
-        "latest_direction": latest_direction, "preceding_direction": preceding_direction, "relation": relation,
-        "checks": checks, "missing": missing, "latest_missing": latest_missing,
-        "candles": candles, "prior_candles": prior, "estimated": estimated,
-        "vol_estimated": any(candles[k] and candles[k]["est"] for k in CLOSING_KEYS) or any(bar and bar["est"] for bar in prior.values()),
+        "status":status, "group_statuses":{"closing":status},
+        "date":previous_day,"previous_day":previous_day,"prior_day":prior_day,"entry_day":entry,
+        "direction":trade_direction(right) if status=="PASS" else None,
+        "checks":checks,"missing":missing,"latest_missing":[slot_label(k) for k,bar in candles.items() if not bar],
+        "candles":candles,"prior_candles":prior,"estimated":estimated,"vol_estimated":bool(estimated),
     }
 
 
@@ -1799,40 +1779,35 @@ def trade_outcome(groups, calendar, day, direction, exit_time=EXIT_TIME_LABEL):
 
 
 def find_historical_signals(rows, coverage=None):
-    """Replay each strategy separately, using only the signal session and next entry session."""
-    calendar = market_calendar(rows)
-    if len(calendar) < 3:
+    """Newest confirmed past signal per stock, stopping immediately after the first."""
+    calendar=market_calendar(rows)
+    if len(calendar)<3:
         return []
-    view = plain_rows(rows)
-    groups = {day: group for day, group in view.groupby("date")}
-    empty = view.iloc[:0]
-    found = []
-    counts = Counter()
-    for index in range(len(calendar) - 2, 0, -1):
-        preceding, day, entry_day = calendar[index-1:index+2]
-        session = groups.get(day, empty)
-        result = evaluate_session(rows, day, entry_day, day_rows=session, prior_day=preceding, prior_rows=groups.get(preceding,empty))
+    view=plain_rows(rows)
+    tapes=minute_tapes(rows)
+    found=[]
+    mode="closing"
+    for index in range(len(calendar)-2,0,-1):
+        preceding,day,entry_day=calendar[index-1:index+2]
+        result=evaluate_session(rows,day,entry_day,prior_day=preceding,tapes=tapes)
+        status=mode_status(result,mode)
         if coverage is not None:
-            for mode in STRATEGIES:
-                coverage[(mode, mode_status(result, mode))] += 1
-        modes = [mode for mode in STRATEGIES if mode_status(result, mode) == "PASS"
-                 and (not HISTORY_MAX_SIGNALS_PER_STOCK or counts[mode] < HISTORY_MAX_SIGNALS_PER_STOCK)]
-        if not modes:
+            coverage[(mode,status)]+=1
+        if status!="PASS":
             continue
-        outcomes = {label: trade_outcome(groups, calendar, day, result["direction"], label)
-                    for label in EXIT_TIMES}
-        latest_outcomes = outcomes if result["relation"]=="ALIGNED" else {label:trade_outcome(groups,calendar,day,result["latest_direction"],label) for label in EXIT_TIMES}
-        for mode in modes:
-            found.append({
-                "strategy": mode, "exit_outcomes": outcomes, "latest_exit_outcomes": latest_outcomes,
-                "prior_day": preceding, "latest_direction": result["latest_direction"], "relation": result["relation"],
-                "signal_day": day, "entry_day": entry_day,
-                "direction": result["direction"],
-                "vol_estimated": bool(result.get("vol_estimated")),
-                "outcome": outcomes[EXIT_TIME_LABEL],
-            })
-            counts[mode] += 1
-        if HISTORY_MAX_SIGNALS_PER_STOCK and all(counts[mode] >= HISTORY_MAX_SIGNALS_PER_STOCK for mode in STRATEGIES):
+        # Only the matching signal's next day's full tape is needed for four exits.
+        groups={entry_day:view.loc[view["date"].eq(entry_day)]}
+        outcomes={label:trade_outcome(groups,calendar,day,result["direction"],label)
+                  for label in EXIT_TIMES}
+        found.append({
+            "strategy":mode,"exit_outcomes":outcomes,"prior_day":preceding,
+            "signal_day":day,"entry_day":entry_day,"direction":result["direction"],
+            "vol_estimated":bool(result.get("vol_estimated")),
+            "outcome":outcomes[EXIT_TIME_LABEL],
+        })
+        # Deliberately stop even if a fill was missing; never choose an older
+        # match just because the newest match cannot be priced.
+        if HISTORY_MAX_SIGNALS_PER_STOCK is not None and len(found)>=HISTORY_MAX_SIGNALS_PER_STOCK:
             break
     return found
 
@@ -1913,7 +1888,7 @@ def exit_comparison(items):
             lines.append(f"{label}: {wins}/{len(returns)} wins ({100*wins/len(returns):.2f}%), "
                          f"mean net {statistics.mean(returns):+.3f}%; median absolute movement "
                          f"{statistics.median(abs(x[label]['move_pct']) for x in paired):.3f}%; "
-                         f"{100*sum(abs(x[label]['move_pct'])>=0.5 for x in paired)/len(paired):.1f}% moved ≥0.5% either way")
+                         f"{100*sum(abs(x[label]['move_pct'])>=0.5 for x in paired)/len(paired):.1f}% moved â‰¥0.5% either way")
     return lines
 
 
@@ -1974,11 +1949,10 @@ def write_history_csv(items):
     are none)."""
 
     columns = [
-        "symbol", "direction", "latest_direction", "relation", "preceding_session", "signal_day", "entry_day", "entry_time", "entry_price",
+        "symbol", "direction", "preceding_session", "signal_day", "entry_day", "entry_time", "entry_price",
         "exit_time", "exit_price", "stock_move_pct", "trade_return_pct",
         "max_gain_pct", "max_drawdown_pct", "result", "volume_estimated", "note",
-        *["net_pct_preceding_" + label.replace(":", "") for label in EXIT_TIMES],
-        *["net_pct_latest_" + label.replace(":", "") for label in EXIT_TIMES], "strategy",
+        *["net_pct_" + label.replace(":", "") for label in EXIT_TIMES], "strategy",
     ]
 
     try:
@@ -1991,7 +1965,7 @@ def write_history_csv(items):
                 finished = o["state"] in ("WIN", "LOSS", "FLAT")
 
                 writer.writerow([
-                    x["symbol"], x["direction"], x["latest_direction"], x["relation"], x["prior_day"], x["signal_day"], o.get("entry_day") or "",
+                    x["symbol"], x["direction"], x["prior_day"], x["signal_day"], o.get("entry_day") or "",
                     hm_text(o["entry_hm"]) if finished else "",
                     f"{o['entry_price']:.2f}" if finished else "",
                     hm_text(o["exit_hm"]) if finished else "",
@@ -2002,7 +1976,6 @@ def write_history_csv(items):
                     f"{o['worst_pct']:.3f}" if finished else "",
                     o["state"], "yes" if x.get("vol_estimated") else "", o.get("note", ""),
                     *[x["exit_outcomes"][label].get("trade_pct", "") for label in EXIT_TIMES],
-                    *[x["latest_exit_outcomes"][label].get("trade_pct", "") for label in EXIT_TIMES],
                     x["strategy"],
                 ])
     except OSError as e:
@@ -2200,7 +2173,7 @@ def scan_all_symbols(symbols):
         with _nse_lock:
             pause=max(0.0,_nse_state["pause_until"]-time.time())
         print(f"Progress: {completed}/{total} | {elapsed/60:.1f} min | ETA {eta_text} | "
-              f"matches {counts['PASS']} | errors {counts['ERROR']} | no data {counts['NO_DATA']} | "
+              f"matches {counts['PASS']} | past matches {counts['HISTORY_MATCHES']} | errors {counts['ERROR']} | no data {counts['NO_DATA']} | "
               f"unresolved {counts['INCOMPLETE']}" + (f" | cooldown {pause:.0f}s" if pause else ""),
               flush=True)
 
@@ -2218,9 +2191,10 @@ def scan_all_symbols(symbols):
                 results.append(result)
                 completed+=1
                 counts[result.get("status","ERROR")]+=1
+                counts["HISTORY_MATCHES"]+=len(result.get("history",[]))
                 if result.get("status")=="PASS":
                     print(f"[{completed}/{total}] {symbol:<15} "
-                          f"{result.get('direction')} · {result.get('relation')} · morning {mode_status(result,'morning')}", flush=True)
+                          f"{result.get('direction')} Â· preceding 5m / latest 15m aligned", flush=True)
                 if result.get("status")=="ERROR" and counts["ERROR"]<=3:
                     print(f"Sample error {symbol}: {result.get('error','unknown')}", flush=True)
             if time.monotonic()-last_log>=PROGRESS_HEARTBEAT_SECONDS or completed==total or (done and completed%25==0):
@@ -2321,18 +2295,18 @@ def retry_failed(results):
 
 def session_warning(results):
     """Warn about broad data-quality problems: many symbols missing one of the
-    six required closing candles. Returns text or None."""
+    four required closing candles. Returns text or None."""
 
     if not results:
         return None
 
-    complete = sum("checks" in r and not r.get("latest_missing") for r in results)
+    complete = sum("checks" in r and not r.get("missing") for r in results)
     share = complete / len(results)
 
     if share < SESSION_COMPLETE_SHARE:
         return (
-            f"Only {share:.0%} of scanned symbols have all six required closing candles "
-            f"(latest completed session). "
+            f"Only {share:.0%} of scanned symbols have all four required closing candles "
+            f"(across both exchange sessions). "
             f"The data may be unusually incomplete - treat matches with "
             f"extra caution and verify on a chart."
             + (
@@ -2499,34 +2473,29 @@ def candle_text(candle, label):
 
 
 def final_signals(results, mode="closing"):
-    mode=mode or "closing"
     return sorted([
-        {"symbol": r["symbol"], "direction": r["direction"],
-         "previous_day": r.get("previous_day"), "vol_estimated": bool(r.get("vol_estimated")),
-         "latest_direction":r["latest_direction"],"relation":r["relation"]}
-        for r in results if mode_status(r, mode) == "PASS"
-    ], key=lambda x:(x["direction"], x["symbol"]))
+        {"symbol":r["symbol"],"direction":r["direction"],
+         "previous_day":r.get("previous_day"),"vol_estimated":bool(r.get("vol_estimated"))}
+        for r in results if mode_status(r,mode or "closing")=="PASS"
+    ],key=lambda x:(x["direction"],x["symbol"]))
 
 
 def build_funnel(results):
     evaluated=[r for r in results if "checks" in r]
-    survivors=[r for r in evaluated if not r.get("latest_missing")]
+    survivors=[r for r in evaluated if not r.get("missing")]
     stages=[("Stocks scanned",len(results)),("NSE data evaluated",len(evaluated)),
-            ("All six closing candles present",len(survivors))]
-    for key,label in check_labels("closing"):
+            ("All four required candles present",len(survivors))]
+    for key,label in check_labels():
         survivors=[r for r in survivors if r["checks"][key] is True]
         stages.append((label,len(survivors)))
-    stages += [("Closing-only matches",len(final_signals(results,"closing"))),
-               ("With-morning matches (subset)",len(final_signals(results,"morning")))]
+    stages.append(("Confirmed signals",len(final_signals(results))))
     return stages
 
 
 def source_health(results):
-    statuses=Counter(r.get("status") for r in results)
-    morning=Counter(mode_status(r,"morning") for r in results)
-    return [f"NSE universe {len(results)}; closing-only matches {statuses['PASS']}; nonmatches {statuses['FAIL']}; "
-            f"closing unresolved {statuses['INCOMPLETE']}; no data {statuses['NO_DATA']}; errors {statuses['ERROR']}.",
-            f"With-morning matches {morning['PASS']}; unresolved {morning['INCOMPLETE']}.",
+    status=Counter(r.get("status") for r in results)
+    return [f"NSE universe {len(results)}; matches {status['PASS']}; nonmatches {status['FAIL']}; "
+            f"unresolved {status['INCOMPLETE']}; no data {status['NO_DATA']}; errors {status['ERROR']}.",
             f"Recovered minute data for {sum(bool(r.get('recovered_minutes')) for r in results)} stocks.",
             _nse_calibration.get("detail","")]
 
@@ -2537,37 +2506,35 @@ def funnel_console(results):
 
 def funnel_html(results):
     rows="".join(f"<tr><td>{esc(label)}</td><td>{n}</td></tr>" for label,n in build_funnel(results))
-    unknown=[r["symbol"] for r in results if mode_status(r,"closing")=="PASS" and mode_status(r,"morning")=="INCOMPLETE"]
+    unknown=[r["symbol"] for r in results if r.get("status")=="INCOMPLETE"]
     return (f'<details class="match-box"><summary>Data quality &amp; rule funnel</summary>'
             f'<div class="table-wrap"><table class="funnel">{rows}</table></div>'
-            f'<p>Closing-only matches with unresolved morning filter: {len(unknown)}. '
-            f'{esc(", ".join(unknown))}</p></details>')
+            f'<p>Unresolved candidates ({len(unknown)}): {esc(", ".join(unknown))}</p></details>')
 
 
 def historical_frequency(results, mode):
-    """Observed signals by day, with zero days and unknown stock-days included."""
-    days = market_calendar(None)[1:-1]
-    items = history_signals(results, mode)
-    counts = Counter(x["signal_day"] for x in items)
-    observed = sum(counts.values())
-    eligible = len(days) * len(results)
-    coverage = sum(r.get("history_coverage", {}).get((mode, status), 0)
-                   for r in results for status in ("PASS", "FAIL", "RULED_OUT"))
-    directional = sum(x["direction"] in ("LONG", "SHORT") for x in items)
-    lines = [
-        f"Common historical signal window: {len(days)} exchange sessions; "
-        f"{observed} observed matches ({directional} directional).",
-        f"Known verdicts: {coverage}/{eligible} possible stock-sessions; "
-        f"{max(0, eligible-coverage)} unknown (including unavailable candles or errors)."
+    """Coverage describes the one-signal-per-stock sample, not all market signals."""
+    days=market_calendar(None)[1:-1]
+    items=history_signals(results,mode)
+    searched=sum(1 for r in results if "history_coverage" in r and not r.get("history_error"))
+    attempted=sum(sum(r.get("history_coverage",{}).get((mode,status),0)
+                      for status in ("PASS","FAIL","INCOMPLETE","RULED_OUT")) for r in results)
+    unresolved=sum(r.get("history_coverage",{}).get((mode,"INCOMPLETE"),0) for r in results)
+    found_stocks=len({x["symbol"] for x in items})
+    no_match_evidenced=sum(
+        r.get("history_coverage",{}).get((mode,"FAIL"),0)==len(days)
+        and len(days)>0 and not r.get("history_error") for r in results)
+    unavailable=len(results)-searched
+    lines=[
+        f"Historical search window: {len(days)} eligible signal sessions (up to {HISTORY_LOOKBACK_DAYS} calendar days).",
+        f"Stocks searched: {searched}/{len(results)}; stocks with a confirmed historical match: {found_stocks}.",
+        f"No confirmed match among searched stocks: {max(0,searched-found_stocks)} "
+        f"({no_match_evidenced} verified nonmatches throughout the window).",
+        f"Evaluated stock-sessions: {attempted}; unresolved among these: {unresolved}. "
+        f"Historical data or search unavailable for {unavailable} stocks.",
+        "Older days after the first confirmed match are intentionally skipped. "
+        "This sample cannot measure total signal frequency or a full all-trades win rate."
     ]
-    if days:
-        lines += [
-            f"Observed matches per session: {observed/len(days):.2f}. "
-            f"Days with any match: {sum(counts[d]>0 for d in days)}/{len(days)}.",
-            "Daily counts: " + " · ".join(f"{day}: {counts[day]}" for day in days),
-        ]
-    if coverage < eligible:
-        lines.append("Frequency is a lower bound on observed matches, not proof of no signal on missing data.")
     return lines
 
 
@@ -2584,7 +2551,7 @@ def history_html(results, mode):
 
     if not items:
         return (
-            f'<div class="match-box"><h2>Historical signals · {esc(STRATEGIES[mode])}</h2>'
+            f'<div class="match-box"><h2>Historical signals Â· {esc(STRATEGIES[mode])}</h2>'
             '<div class="none">No confirmed historical signal. Win rate unavailable.</div>'
             + frequency_html + f'<p class="none">{esc(HISTORY_NOTE)}</p></div>'
         )
@@ -2652,7 +2619,7 @@ def history_html(results, mode):
 
         rows += (
             f'<tr><td class="symbol">{esc(x["symbol"])}</td>'
-            f'<td><span class="direction {direction_css}">{esc(x["direction"])}</span><br><small>{esc(x["relation"])} · latest {esc(x["latest_direction"])}</small></td>'
+            f'<td><span class="direction {direction_css}">{esc(x["direction"])}</span></td>'
             f'<td>{esc(x["signal_day"])}</td><td>{entry}</td><td>{exit_}</td>'
             f'<td>{move}</td><td class="{css}">{trade}</td><td>{extremes}</td>'
             f'<td class="{css}">{esc(o["state"])}</td>'
@@ -2660,29 +2627,17 @@ def history_html(results, mode):
         )
 
     return (
-        f'<div class="match-box"><h2>Historical signals · {esc(STRATEGIES[mode])}</h2>'
+        f'<div class="match-box"><h2>Historical signals Â· {esc(STRATEGIES[mode])}</h2>'
         f'<p class="none">{esc(HISTORY_NOTE)}</p>'
         + frequency_html + "<p>" + "<br>".join(esc(line) for line in exit_comparison(items)) + "</p>"
         + f'<div class="stats">{tiles}</div>'
         '<div class="table-wrap"><table><thead><tr>'
-        '<th>Symbol</th><th>Preceding direction</th><th>Signal session</th><th>Entry (09:15 open)</th>'
+        '<th>Symbol</th><th>Aligned direction</th><th>Signal session</th><th>Entry (09:15 open)</th>'
         f'<th>Exit ({esc(EXIT_TIME_LABEL)} {esc(EXIT_PRICE)})</th><th>Stock move</th>'
         '<th>Trade return<br><small>in the signal direction</small></th>'
         '<th>Best / worst point<br><small>on the way</small></th><th>Result</th><th>Notes</th>'
         f'</tr></thead><tbody>{rows}</tbody></table></div></div>'
     )
-
-
-def timeframe_cell(r, tf):
-    if "checks" not in r:
-        return f"<td>{DASH}</td>"
-    checks=r["checks"]
-    bars=r["candles"]
-    lines="<br>".join(candle_text(bars[k],slot_label(k).split()[1]) for k in pair_keys(tf))
-    return (f"<td><b>Closing</b> volume {badge(checks['Latest',tf,'volume'])}; "
-            f"colour {badge(checks['Latest',tf,'trend'])}<br>{lines}"
-            f"<br><b>Morning</b> {badge(checks['Morning',tf,'trend'])}<br>"
-            f"{candle_text(bars[tf+'_0915'],'09:15')}</td>")
 
 
 def build_table_row(r):
@@ -2691,52 +2646,42 @@ def build_table_row(r):
         details+="<br><small>Missing: "+esc(", ".join(r["missing"]))+"</small>"
     if r.get("estimated"):
         details+="<br><small>Estimated: "+esc(", ".join(r["estimated"]))+"</small>"
-    fields="".join(timeframe_cell(r,tf) for tf in CLOSING_PAIRS)
-    prior=r.get("prior_candles",{})
-    prior_html=("<br>".join(candle_text(prior.get(k),slot_label(k).split()[1]) for k in ("1m_1528","1m_1529"))
-                + "<br>Volume "+badge(r["checks"]["Preceding","1m","volume"])) if prior else DASH
+    checks=r.get("checks",{})
+    def pair(field,session,tf):
+        bars=r.get(field,{})
+        if not bars:
+            return DASH
+        return ("<br>".join(candle_text(bars.get(k),slot_label(k).split()[1]) for k in pair_keys(tf))
+                +"<br>Volume: "+badge(checks.get((session,tf,"volume"))))
+    prior_html=pair("prior_candles","Preceding","5m")
+    latest_html=pair("candles","Latest","15m")
     return (f"<tr><td class='symbol'>{esc(r['symbol'])}</td><td>{cell(r.get('direction'))}</td>"
-            f"<td>{cell(r.get('latest_direction'))}</td><td>{cell(r.get('relation'))}</td>"
-            f"<td>{esc(mode_status(r,'closing'))}</td><td>{esc(mode_status(r,'morning'))}</td>{fields}<td>{prior_html}</td><td>{details}</td></tr>")
-
-
-def direction_comparison(items):
-    """Compare both directions using exactly the same priced signal/exit pairs."""
-    paired=[x for x in items if all(
-        x[field][t]["state"] in ("WIN","LOSS","FLAT")
-        for field in ("exit_outcomes","latest_exit_outcomes") for t in EXIT_TIMES)]
-    def cell_for(field,t):
-        returns=[x[field][t]["trade_pct"] for x in paired]
-        if not returns:
-            return "—"
-        n=len(returns);w=sum(r>0 for r in returns)
-        return f"{100*w/n:.1f}% ({w}/{n}), {statistics.mean(returns):+.3f}% mean net"
-    return len(paired),[(t,cell_for("exit_outcomes",t),cell_for("latest_exit_outcomes",t)) for t in EXIT_TIMES]
+            f"<td>{esc(r.get('status'))}</td><td>{prior_html}</td><td>{latest_html}</td>"
+            f"<td>{badge(checks.get(('Both','alignment','trend')))}</td><td>{details}</td></tr>")
 
 
 def group_performance_table(results):
     rows=[]
-    for mode,title in STRATEGIES.items():
-        for relation in ("ALL","ALIGNED","OPPOSITE"):
-            members=[x for x in final_signals(results,mode) if relation=="ALL" or x["relation"]==relation]
-            past=[x for x in history_signals(results,mode) if relation=="ALL" or x["relation"]==relation]
-            n,compare=direction_comparison(past)
-            sides=f"{sum(x['direction']=='LONG' for x in members)} / {sum(x['direction']=='SHORT' for x in members)}"
-            row=(f"<td>{esc(title)}</td><td>{esc(relation)}</td><td>{len(members)}</td><td>{sides}</td>")
-            if SEARCH_HISTORY:
-                row+=f"<td>{len(past)}</td><td>{n}</td>"
-                for t,prior,latest in compare:
-                    row+=f"<td><b>Preceding</b>: {esc(prior)}<br><b>Latest</b>: {esc(latest)}</td>"
-            rows.append("<tr>"+row+"</tr>")
-    columns="<th>Version</th><th>Relationship</th><th>Current matches</th><th>Preceding LONG / SHORT</th>"
+    for side in ("ALL","LONG","SHORT"):
+        members=[x for x in final_signals(results) if side=="ALL" or x["direction"]==side]
+        past=[x for x in history_signals(results,"closing") if side=="ALL" or x["direction"]==side]
+        paired=[x for x in past if all(x["exit_outcomes"][t]["state"] in ("WIN","LOSS","FLAT") for t in EXIT_TIMES)]
+        row=f"<td>{side}</td><td>{len(members)}</td>"
+        if SEARCH_HISTORY:
+            row+=f"<td>{len(past)}</td><td>{len(paired)}</td>"
+            for t in EXIT_TIMES:
+                returns=[x["exit_outcomes"][t]["trade_pct"] for x in paired]
+                if returns:
+                    n=len(returns);w=sum(r>0 for r in returns)
+                    row+=f"<td>{100*w/n:.1f}% ({w}/{n})<br>{statistics.mean(returns):+.3f}% mean net</td>"
+                else:
+                    row+="<td>â€”</td>"
+        rows.append("<tr>"+row+"</tr>")
+    columns="<th>Direction</th><th>Current matches</th>"
     if SEARCH_HISTORY:
-        columns+="<th>Past matches</th><th>Paired trades</th>"+"".join(f"<th>{t} net wins &amp; return</th>" for t in EXIT_TIMES)
-    note=("Preceding and latest direction are compared on exactly the same stocks, dates and exit prices. "
-          "Aligned and opposite are mutually exclusive within a version; ALL is their total. "
-          "Morning is a subset of closing-only. Net returns include the configured cost.")
-    if not SEARCH_HISTORY:
-        note+=" Historical replay disabled; run with --history to calculate win rates."
-    return (f'<section class="match-box"><h2>Direction comparison</h2><p class="none">{esc(note)}</p>'
+        columns+="<th>Past matches</th><th>Trades with all four exits</th>"+"".join(f"<th>{t} win rate / mean net</th>" for t in EXIT_TIMES)
+    note="Newest confirmed historical match per stock; four exits compared on identical fully priced trades within each direction." if SEARCH_HISTORY else "Historical replay disabled; run with --history to calculate win rates."
+    return (f'<section class="match-box"><h2>Signal / historical performance</h2><p class="none">{esc(note)}</p>'
             f'<div class="table-wrap"><table><thead><tr>{columns}</tr></thead><tbody>{"".join(rows)}</tbody></table></div></section>')
 
 
@@ -2745,47 +2690,38 @@ def generate_html_report(results, elapsed, universe_source, run_note=None):
     signal_day = _nse_calibration.get("verified_day")
     prior_day = _nse_calibration.get("prior_day")
     entry = get_run_context()["entry"]
-    groups = []
-    for group,title in STRATEGIES.items():
-        members = final_signals(results,group)
-        panels=[]
-        for relation in ("ALIGNED","OPPOSITE"):
-            matched=[s for s in members if s["relation"]==relation]
-            listings="".join(
-                f'<div class="match"><span class="direction {s["direction"].lower()}">{esc(s["direction"])}</span>'
-                f'<b>{esc(s["symbol"])}</b><small> · latest {esc(s["latest_direction"])}</small>'
-                + (' <span class="tag warn">volume estimated</span>' if s["vol_estimated"] else '') + '</div>'
-                for s in matched)
-            panels.append(f'<h3>{relation.title()} · {len(matched)}</h3><div class="matches">{listings or "<p class=none>No confirmed matches.</p>"}</div>')
+    groups=[]
+    for side in ("LONG","SHORT"):
+        members=[x for x in signals if x["direction"]==side]
+        listings="".join(f'<div class="match"><span class="direction {side.lower()}">{esc(side)}</span>'
+                         f'<b>{esc(x["symbol"])}</b>'
+                         + (' <span class="tag warn">volume estimated</span>' if x["vol_estimated"] else '')+'</div>' for x in members)
+        groups.append(f'<section class="match-box"><h2>{side} Â· {len(members)}</h2>'
+                      f'<div class="matches">{listings or "<p class=none>No confirmed matches.</p>"}</div></section>')
+    if SEARCH_HISTORY:
+        groups.append(f'<details><summary>Historical results Â· newest confirmed signal per stock</summary>{history_html(results,"closing")}</details>')
 
 
-        detail = (f'<details><summary>Historical results — {esc(title)}</summary>'
-                  +history_html(results,group)+'</details>') if SEARCH_HISTORY else ""
-        groups.append(f'<section class="match-box" id="group-{group}"><h2>{esc(title)} · {len(members)}</h2>'
-                      f'<p>{sum(s["direction"]=="LONG" for s in members)} LONG · '
-                      f'{sum(s["direction"]=="SHORT" for s in members)} SHORT</p>'
-                      f'{"".join(panels)}{detail}</section>')
     body = "".join(build_table_row(r) for r in sorted(results,key=lambda r:(r.get("status")!="PASS",r["symbol"])))
     health = "<br>".join(esc(line) for line in source_health(results))
     warning = session_warning(results)
     notices = "".join(f'<div class="warn">{esc(x)}</div>' for x in (run_note,warning) if x)
     document = f"""<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>NSE 1m / 3m / 15m closing strategy</title><style>{CSS}
+<title>NSE preceding 5m / latest 15m</title><style>{CSS}
 body{{padding:12px;background:#f1f5f9}}h1{{font-size:24px}}h2{{font-size:18px}}
 details{{margin:12px 0}}summary{{cursor:pointer;font-weight:bold;padding:8px}}
 .stat{{padding:10px}}.stat b{{font-size:20px}} th{{min-width:96px}} a{{color:#1d4ed8}}
 </style></head><body><main class="container">
-<h1>NSE 1m / 3m / 15m closing strategy</h1><div class="subtitle">Latest completed session: {esc(signal_day)} · Preceding session: {esc(prior_day)}<br>
+<h1>NSE preceding 5m / latest 15m</h1><div class="subtitle">Latest completed session: {esc(signal_day)} Â· Preceding session: {esc(prior_day)}<br>
 Expected entry: {esc(entry)} 09:15 IST (next weekday estimate; exchange holidays not modelled).<br>
-{esc(universe_source)} · {len(results)} scanned · {len(signals)} unique closing signals · {elapsed:.1f}s</div>
+{esc(universe_source)} Â· {len(results)} scanned Â· {len(signals)} unique signals Â· {elapsed:.1f}s</div>
 {notices}
-<div class="note">Morning matches are included in closing-only. They are not additional unique trades.<br>{esc(STRATEGY_RULES)}<br>{esc(NSE_FEED_NOTE)}</div>
+<div class="note">{esc(STRATEGY_RULES)}<br>{esc(NSE_FEED_NOTE)}</div>
 {group_performance_table(results)}
 {''.join(groups)}
 {funnel_html(results)}<div class="note">{health}</div>
-<details class="match-box"><summary>Full stock candle audit</summary><div class="table-wrap"><table><thead><tr><th>Stock</th><th>Preceding side</th><th>Latest side</th><th>Relationship</th><th>Closing only</th><th>With morning</th>
-<th>1m</th><th>3m</th><th>15m</th><th>Preceding 1m</th><th>Notes</th></tr></thead><tbody>{body}</tbody></table></div></details>
+<details class="match-box"><summary>Full stock candle audit</summary><div class="table-wrap"><table><thead><tr><th>Stock</th><th>Direction</th><th>Verdict</th><th>Preceding 5m</th><th>Latest 15m</th><th>Aligned second-last candles</th><th>Notes</th></tr></thead><tbody>{body}</tbody></table></div></details>
 <div class="footer">Revision {esc(SCANNER_REVISION)}. NSE chart candles only. Historical results are indicative.</div>
 </main></body></html>"""
     with open("index.html","w",encoding="utf-8") as f:
@@ -2793,8 +2729,8 @@ Expected entry: {esc(entry)} 09:15 IST (next weekday estimate; exchange holidays
 
 
 def print_audit(r):
-    print(r.get("symbol"),"Closing only:",mode_status(r,"closing"),"With morning:",mode_status(r,"morning"))
-    print("Latest:",r.get("previous_day"),r.get("latest_direction"),"Preceding:",r.get("prior_day"),r.get("preceding_direction"),"Relation:",r.get("relation"),"trade:",r.get("direction"))
+    print(r.get("symbol"),"Status:",r.get("status"),"Direction:",r.get("direction"))
+    print("Latest:",r.get("previous_day"),"Preceding:",r.get("prior_day"))
     for session,date_key,field in SESSION_FIELDS:
         print(session,r.get(date_key))
         for key,c in (r.get(field) or {}).items():
@@ -2957,7 +2893,8 @@ def print_rule_manifest():
     print(STRATEGY_RULES)
     for _,label in check_labels():
         print(" ",label)
-    print("Versions (overlapping):", "; ".join(STRATEGIES.values()))
+    print("Strategy:", "; ".join(STRATEGIES.values()))
+    print("Historical backtest:", "ON (newest confirmed signal per stock)" if SEARCH_HISTORY else "OFF")
 
 
 
@@ -3004,16 +2941,14 @@ def main():
     print("Unique matches:",len(final_signals(results)))
     for group,title in STRATEGIES.items():
         members=final_signals(results,group)
-        print(title,len(members),", ".join(x["symbol"]+" "+x["direction"]+" ("+x["relation"]+")" for x in members))
+        print(title,len(members),", ".join(x["symbol"]+" "+x["direction"] for x in members))
         if SEARCH_HISTORY:
             items=history_signals(results,group)
             print("\n".join(historical_frequency(results,group)))
             print("\n".join(exit_comparison(items)))
-            for relation in ("ALIGNED","OPPOSITE"):
-                n,compare=direction_comparison([x for x in items if x["relation"]==relation])
-                print(relation, n, "paired trades")
-                for t,prior,latest in compare:
-                    print(t, "Preceding:",prior, "| Latest:",latest)
+
+
+
     if SEARCH_HISTORY:
         write_history_csv(history_signals(results))
     print("\n".join(source_health(results)))
