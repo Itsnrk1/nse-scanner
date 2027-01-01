@@ -839,5 +839,5 @@
    "evaluated": 2472
   }
  },
- "note": "Frozen pre-open snapshot for 2027-01-01: 62 group signals, including overlaps. Saved first snapshot only."
+ "note": "The snapshot for this session is already frozen. Later scans only update price outcomes."
 }
