@@ -1,0 +1,843 @@
+{
+ "rule_id": "2027-01-01-momentum-v1",
+ "calendar": [
+  "2026-12-02",
+  "2026-12-03",
+  "2026-12-04",
+  "2026-12-07",
+  "2026-12-08",
+  "2026-12-09",
+  "2026-12-10",
+  "2026-12-11",
+  "2026-12-14",
+  "2026-12-15",
+  "2026-12-16",
+  "2026-12-17",
+  "2026-12-18",
+  "2026-12-21",
+  "2026-12-22",
+  "2026-12-23",
+  "2026-12-24",
+  "2026-12-28",
+  "2026-12-29",
+  "2026-12-30",
+  "2026-12-31",
+  "2027-01-01"
+ ],
+ "snapshots": {
+  "2027-01-01": {
+   "recorded_at": "2027-01-01T16:30:25.983080+05:30",
+   "signals": [
+    {
+     "symbol": "ABCAPITAL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "AJANTPHARM",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "BALAJITELE",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "BHARATCOAL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "BHARATWIRE",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "BUILDPRO",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "CANBK",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "CGCL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "CHENNPETRO",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "CONCORDBIO",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "CPPLUS",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "CYBERTECH",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "ENRIN",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "GROWW",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "GUJENERGY",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "GULPOLY",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "HEGRAPHITE",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "HINDALCO",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "IGL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "INDOMIM",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "JSLL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "KITEX",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "KPEL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "LLOYDSENT",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "LLOYDSME",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "LODHA",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "MARKOLINES",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "MATANGI",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "NIACL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "OLECTRA",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "OMAXAUTO",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "PASHUPATI",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "POLICYBZR",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "RUBICON",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SGMART",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SHRINGARMS",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SJS",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SPANDANA",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SUBEXLTD",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SUBROS",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "TANLA",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "TMPV",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "VEDL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "WAAREERTL",
+     "strategy": "high_frequency",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "ENRIN",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "HEGRAPHITE",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "OMAXAUTO",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "RUBICON",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SJS",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "SPANDANA",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "TMPV",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "VEDL",
+     "strategy": "balanced",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "ENRIN",
+     "strategy": "higher_accuracy",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "HEGRAPHITE",
+     "strategy": "higher_accuracy",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "MANKIND",
+     "strategy": "higher_accuracy",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "TATACONSUM",
+     "strategy": "higher_accuracy",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "VEDL",
+     "strategy": "higher_accuracy",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "GANECOS",
+     "strategy": "baseline",
+     "signal_day": "2027-01-01",
+     "direction": "LONG",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "GREAVESCOT",
+     "strategy": "baseline",
+     "signal_day": "2027-01-01",
+     "direction": "LONG",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "HIRECT",
+     "strategy": "baseline",
+     "signal_day": "2027-01-01",
+     "direction": "LONG",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "AAVAS",
+     "strategy": "baseline",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    },
+    {
+     "symbol": "VSSL",
+     "strategy": "baseline",
+     "signal_day": "2027-01-01",
+     "direction": "SHORT",
+     "vol_estimated": false,
+     "entry_day": null,
+     "outcome": {
+      "state": "PENDING",
+      "entry_day": null,
+      "note": "Awaiting the next completed exchange session."
+     }
+    }
+   ],
+   "universe": 2473,
+   "evaluated": 2472
+  }
+ },
+ "note": "Frozen pre-open snapshot for 2027-01-01: 62 group signals, including overlaps. Saved first snapshot only."
+}
