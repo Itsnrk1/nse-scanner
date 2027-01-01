@@ -71,6 +71,9 @@ jobs:
           git config user.email "actions@users.noreply.github.com"
 
           git add index.html
+          if [ -f momentum_forward_state.json ]; then
+  git add momentum_forward_state.json
+fi
 
           git diff --quiet --cached || git commit -m "Daily scan results"
 
