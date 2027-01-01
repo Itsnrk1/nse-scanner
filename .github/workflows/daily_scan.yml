@@ -1,81 +1,116 @@
 name: Daily NSE Scan
 
 on:
+  workflow_dispatch:
   schedule:
-    # 10:30 UTC = 16:00 IST — after the 15:30 IST market close (the scanner
-    # treats today's session as complete from 15:40 IST).
-    # GitHub Actions cron is UTC-only; Mon-Fri (1-5) only.
     - cron: '30 10 * * 1-5'
 
-  workflow_dispatch: {}
-
-permissions:
-  contents: write
-
-# Never run two scans at once (they would fight over index.html and hit NSE
-# twice as hard).
 concurrency:
-  group: nse-scan
+  group: nse-momentum-validation
   cancel-in-progress: false
 
 jobs:
   scan:
+    if: github.ref_name == github.event.repository.default_branch
     runs-on: ubuntu-latest
-    # A full ~2,300-stock scan takes a while: every stock is read on the primary
-    # source (TradingView by default, a few connections at a time) and every
-    # stock that does not pass is then also scanned on Yahoo. This stops a stuck
-    # run from hanging.
-    timeout-minutes: 180
+    timeout-minutes: 240
+
+    permissions:
+      contents: write
+      pages: read
 
     steps:
-
-      - name: Check out repository
-        uses: actions/checkout@v4
+      - name: Checkout repository
+        uses: actions/checkout@v6
+        with:
+          ref: ${{ github.ref_name }}
+          fetch-depth: 0
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: '3.12'
 
       - name: Install dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "yfinance==1.7.0" pandas requests curl_cffi websocket-client
+          python -m pip install pandas numpy requests
 
-      # Only used when DATA_SOURCE is "NSE": the scanner saves each stock's NSE
-      # chart token in nse_token_cache.json so every symbol is looked up once.
-      # (With TradingView, the default, the file does not exist and this is a no-op.)
-      - name: Restore NSE token cache
-        uses: actions/cache/restore@v4
-        with:
-          path: nse_token_cache.json
-          key: nse-token-cache-${{ github.run_id }}
-          restore-keys: |
-            nse-token-cache-
-
-      - name: Run the scan
-        run: python nse_daily_scanner.py
-
-      # Runs even if the scan or a later step fails, so the lookups done so far
-      # are not lost. (The cache file is not committed to the repository.)
-      - name: Save NSE token cache
-        if: always()
-        uses: actions/cache/save@v4
-        with:
-          path: nse_token_cache.json
-          key: nse-token-cache-${{ github.run_id }}
-
-      - name: Commit updated results
+      - name: Run NSE scanner
         run: |
-          git config user.name "nse-scan-bot"
-          git config user.email "actions@users.noreply.github.com"
+          rm -f historical_signals.csv
+          python -u nse_daily_scanner.py --history
+          test -s index.html
+          test -s momentum_forward_state.json
+          test -s momentum_forward_results.csv
 
-          git add index.html
-          if [ -f momentum_forward_state.json ]; then
-  git add momentum_forward_state.json
-fi
+      - name: Commit and save scan results
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          git diff --quiet --cached || git commit -m "Daily scan results"
+          git add -f -- index.html momentum_forward_state.json momentum_forward_results.csv
 
-          git pull --rebase
-          git push
+          for file in historical_signals.csv nse_token_cache.json; do
+            if [ -f "$file" ]; then
+              git add -f -- "$file"
+            elif git ls-files --error-unmatch "$file" >/dev/null 2>&1; then
+              git add -u -- "$file"
+            fi
+          done
+
+          if ! git diff --cached --quiet; then
+            git commit -m "Update NSE momentum scan and forward-test history"
+            git pull --rebase origin "$GITHUB_REF_NAME"
+            git push origin "HEAD:$GITHUB_REF_NAME"
+          else
+            echo "No changes to commit."
+          fi
+
+      - name: Upload scan results
+        uses: actions/upload-artifact@v6
+        with:
+          name: momentum-validation-results
+          path: |
+            index.html
+            historical_signals.csv
+            momentum_forward_results.csv
+            momentum_forward_state.json
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Configure GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Prepare dashboard
+        run: |
+          mkdir -p "$RUNNER_TEMP/nse-pages"
+          cp index.html "$RUNNER_TEMP/nse-pages/"
+
+          for file in historical_signals.csv momentum_forward_results.csv; do
+            if [ -f "$file" ]; then
+              cp "$file" "$RUNNER_TEMP/nse-pages/"
+            fi
+          done
+
+      - name: Upload dashboard
+        uses: actions/upload-pages-artifact@v4
+        with:
+          path: ${{ runner.temp }}/nse-pages
+
+  deploy:
+    needs: scan
+    runs-on: ubuntu-latest
+
+    permissions:
+      pages: write
+      id-token: write
+
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+
+    steps:
+      - name: Publish dashboard
+        id: deployment
+        uses: actions/deploy-pages@v4
